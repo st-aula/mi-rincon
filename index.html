@@ -444,6 +444,34 @@
   .gm-l{font-size:12px;color:var(--sub);font-weight:600}.gm-v{font-size:22px;line-height:1.2}.gm-n{font-size:12px;color:var(--sub)}
   .gm-c .nvl-barra{background:#E5E1FA;margin:4px 0}.gm-c .nvl-barra span{background:#4F46E5}
   .gm-sem{padding:12px 14px}
+  .gmx{background:linear-gradient(135deg,#1B1740 0%,#3B2F9E 55%,#6D28D9 100%);color:#fff;border-radius:28px;padding:18px;margin:0 0 14px;box-shadow:0 12px 28px rgba(59,47,158,.28)}
+  .gmx-top{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:14px}
+  .gmx-k{font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:#C9C3FF}
+  .gmx-msg{font-size:19px;font-weight:800;line-height:1.25;margin-top:2px}
+  .gmx-btn{border:0;border-radius:999px;padding:10px 16px;font:inherit;font-weight:800;background:#FFB020;color:#3B2A00;cursor:pointer;box-shadow:0 4px 0 #C77F00;transition:transform .12s}
+  .gmx-btn:hover{transform:translateY(-2px)}.gmx-btn:active{transform:translateY(2px);box-shadow:0 2px 0 #C77F00}
+  .gmx-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+  .gmx-t{position:relative;overflow:hidden;border-radius:20px;padding:14px;display:flex;flex-direction:column;gap:3px;min-height:132px;box-shadow:inset 0 0 0 1px rgba(255,255,255,.18)}
+  .gmx-ic{position:absolute;right:10px;top:6px;font-size:40px;line-height:1;filter:drop-shadow(0 3px 4px rgba(0,0,0,.25))}
+  .gmx-l{font-size:12px;font-weight:700;opacity:.9;padding-right:40px;line-height:1.25}.gmx-v{font-size:32px;font-weight:900;line-height:1.05}.gmx-v small{font-size:14px;font-weight:700;opacity:.8}
+  .gmx-n{font-size:12px;opacity:.92;margin-top:auto}
+  .gmx-barra{display:block;height:8px;border-radius:99px;background:rgba(255,255,255,.3);overflow:hidden;margin:4px 0 2px}.gmx-barra i{display:block;height:100%;border-radius:99px;background:#fff}
+  .gmx-racha{background:linear-gradient(135deg,#FF8A00,#FF3D54);color:#fff}
+  .gmx-racha:not(.viva){background:linear-gradient(135deg,#5B5785,#3D3870)}.gmx-racha:not(.viva) .gmx-fuego{filter:grayscale(1);opacity:.6}
+  .gmx-racha.viva .gmx-fuego{animation:gmx-llama 1.4s ease-in-out infinite;transform-origin:50% 90%}
+  .gmx-oro{background:linear-gradient(135deg,#FFE27A,#FFA000);color:#3B2A00}.gmx-oro .gmx-barra i{background:#3B2A00}
+  .gmx-moneda{animation:gmx-gira 3.5s ease-in-out infinite}
+  .gmx-pts{background:linear-gradient(135deg,#8B7CFF,#4F46E5);color:#fff}
+  .gmx-n1{background:linear-gradient(135deg,#34D399,#059669);color:#fff}
+  .gmx-n2{background:linear-gradient(135deg,#E3A16F,#9A5B32);color:#fff}
+  .gmx-n3{background:linear-gradient(135deg,#F1F5F9,#94A3B8);color:#1B1740}.gmx-n3 .gmx-barra{background:rgba(27,23,64,.15)}.gmx-n3 .gmx-barra i{background:#1B1740}
+  .gmx-n4{background:linear-gradient(135deg,#FFF1A8,#F5B700);color:#3B2A00}.gmx-n4 .gmx-barra{background:rgba(59,42,0,.15)}.gmx-n4 .gmx-barra i{background:#3B2A00}
+  .gmx-sem{display:flex;gap:6px 10px;flex-wrap:wrap;align-items:baseline;margin-top:12px;padding:10px 14px;border-radius:16px;background:rgba(255,255,255,.12);font-size:13px}
+  .gmx-sem span{color:#DCD9FF}
+  @keyframes gmx-llama{0%,100%{transform:scale(1) rotate(-4deg)}50%{transform:scale(1.15) rotate(4deg)}}
+  @keyframes gmx-gira{0%,70%,100%{transform:rotateY(0)}85%{transform:rotateY(180deg)}}
+  @media (max-width:520px){.gmx{padding:14px;border-radius:22px}.gmx-grid{grid-template-columns:1fr 1fr}.gmx-v{font-size:26px}.gmx-ic{font-size:30px}.gmx-l{padding-right:32px}.gmx-msg{font-size:17px}.gmx-btn{width:100%}}
+  @media (prefers-reduced-motion:reduce){.gmx,.gmx *{animation:none!important}}
   .tienda{display:grid;gap:8px}
   .ti{display:grid;grid-template-columns:40px minmax(0,1fr) auto;gap:10px;align-items:center;border:1px solid var(--borde);border-radius:14px;padding:10px 12px}
   .ti-ic{font-size:26px;text-align:center}.ti-ac{text-align:right;max-width:200px}
@@ -2753,18 +2781,33 @@
   var DET_TXT = { ENTREGA: 'entrega(s)', CUESTIONARIO: 'cuestionario(s)', APORTE: 'aporte(s) al equipo', MISION: 'misión(es)', INSIGNIA: 'insignia(s)', AJUSTE: 'ajuste(s) del profe' };
   var EST_CANJE = { PENDIENTE: ['amarillo', 'Esperando al profe'], APROBADO: ['verde', 'Aprobado'], HECHO: ['verde', 'Hecho'], RECHAZADO: ['rojo', 'Rechazado · monedas devueltas'], ANULADO: ['', 'Anulado · monedas devueltas'] };
   function chipCanje(e) { var x = EST_CANJE[e] || ['', e]; return '<span class="chip ' + x[0] + '">' + esc(x[1]) + '</span>'; }
-  function gmTarjeta(m) {
-    var n = m.nivel || { puntos: 0, desde: 0, hasta: null, nombre: '', siguiente: '' };
-    var pct = n.hasta ? Math.max(0, Math.min(100, Math.round((n.puntos - n.desde) / (n.hasta - n.desde) * 100))) : 100;
+  function gmHero(m) {
+    var n = m.nivel || { numero: 1, puntos: 0, desde: 0, hasta: null, nombre: '🌱 Inicio', siguiente: '' };
+    var pctN = n.hasta ? Math.max(0, Math.min(100, Math.round((n.puntos - n.desde) / (n.hasta - n.desde) * 100))) : 100;
+    var pctT = m.tope ? Math.max(0, Math.min(100, Math.round(m.puntos_trim / m.tope * 100))) : 100;
     var trimTxt = m.trimestre && m.trimestre.num ? m.trimestre.num + '.º trimestre' : 'este período';
-    var h = '<div class="cab" style="margin:18px 0 10px"><h2>Mi progreso</h2><span class="nota">' + esc(trimTxt) + '</span></div><div class="gm">';
-    h += '<div class="gm-c"><span class="gm-l">⭐ Puntos del trimestre</span><b class="gm-v">' + m.puntos_trim + '</b><span class="gm-n">' + (m.tope ? 'de ' + m.tope + ' posibles · nunca bajan' : 'nunca bajan') + '</span></div>';
-    h += '<div class="gm-c"><span class="gm-l">🔥 Racha</span><b class="gm-v">' + m.racha + (m.racha === 1 ? ' semana' : ' semanas') + '</b><span class="gm-n">seguidas entregando todo a tiempo</span></div>';
-    h += '<div class="gm-c"><span class="gm-l">Nivel</span><b class="gm-v">' + esc(n.nombre) + '</b><div class="nvl-barra" role="img" aria-label="' + pct + '% del nivel"><span style="width:' + pct + '%"></span></div><span class="gm-n">' +
-      (n.hasta ? (n.hasta - n.puntos) + ' puntos para ' + esc(n.siguiente) + ' (' + n.hasta + ')' : '¡Nivel máximo!') + '</span></div>';
-    h += '<div class="gm-c"><span class="gm-l">🪙 Monedas</span><b class="gm-v">' + m.monedas + '</b><span class="gm-n">para canjear en la tienda</span></div></div>';
+    var partesN = String(n.nombre || '').split(' '), medalla = partesN.length > 1 ? partesN[0] : '🌱', nomN = partesN.length > 1 ? partesN.slice(1).join(' ') : n.nombre;
+    var falta = n.hasta ? n.hasta - n.puntos : 0, msg;
+    if (!m.puntos_trim) msg = '¡Empieza hoy! Entrega un trabajo y gana tus primeros puntos y monedas.';
+    else if (m.racha >= 2) msg = '¡Llevas ' + m.racha + ' semanas en racha! 🔥 No la dejes apagar.';
+    else if (n.hasta) msg = '¡Te faltan solo ' + falta + ' puntos para ' + esc(n.siguiente) + '!';
+    else msg = '¡Llegaste al nivel máximo! Eres un ejemplo para tu curso. 🏆';
+    var h = '<section class="gmx" aria-label="Mi progreso"><div class="gmx-top"><div><div class="gmx-k">Mi progreso · ' + esc(trimTxt) + '</div><div class="gmx-msg">' + msg + '</div></div>' +
+      (m.tienda && m.tienda.length ? '<button type="button" class="gmx-btn" data-accion="irTienda">🛒 Ir a la tienda</button>' : '') + '</div><div class="gmx-grid">';
+    h += '<div class="gmx-t gmx-racha' + (m.racha ? ' viva' : '') + '"><span class="gmx-ic gmx-fuego">🔥</span><span class="gmx-l">Racha</span><b class="gmx-v">' + m.racha + '</b><span class="gmx-n">' +
+      (m.racha ? (m.racha === 1 ? 'semana' : 'semanas') + ' seguidas a tiempo' : 'Entrega todo a tiempo esta semana y enciéndela') + '</span></div>';
+    h += '<div class="gmx-t gmx-oro"><span class="gmx-ic gmx-moneda">🪙</span><span class="gmx-l">Monedas</span><b class="gmx-v">' + m.monedas + '</b><span class="gmx-n">para canjear en la tienda</span></div>';
+    h += '<div class="gmx-t gmx-pts"><span class="gmx-ic">⭐</span><span class="gmx-l">Puntos del trimestre</span><b class="gmx-v">' + m.puntos_trim + (m.tope ? '<small> / ' + m.tope + '</small>' : '') + '</b>' +
+      '<span class="gmx-barra" role="img" aria-label="' + pctT + '% del máximo"><i style="width:' + pctT + '%"></i></span><span class="gmx-n">nunca bajan</span></div>';
+    h += '<div class="gmx-t gmx-n' + Math.max(1, Math.min(4, n.numero || 1)) + '"><span class="gmx-ic">' + medalla + '</span><span class="gmx-l">Nivel</span><b class="gmx-v">' + esc(nomN) + '</b>' +
+      '<span class="gmx-barra" role="img" aria-label="' + pctN + '% del nivel"><i style="width:' + pctN + '%"></i></span><span class="gmx-n">' +
+      (n.hasta ? falta + ' puntos para ' + esc(n.siguiente) : '¡Nivel máximo!') + '</span></div></div>';
     var d = m.det || {}, partes = Object.keys(d).map(function (k) { return d[k].n + ' ' + (DET_TXT[k] || k.toLowerCase()) + ' (' + (d[k].p > 0 ? '+' : '') + d[k].p + ')'; });
-    h += '<div class="panel gm-sem"><b>Esta semana ganaste ' + (m.semana || 0) + ' puntos</b>' + (partes.length ? '<div class="nota">' + esc(partes.join(' · ')) + '</div>' : '<div class="nota">Entrega un trabajo o responde un cuestionario para sumar.</div>') + '</div>';
+    h += '<div class="gmx-sem"><b>Esta semana: +' + (m.semana || 0) + ' ⭐</b><span>' + (partes.length ? esc(partes.join(' · ')) : 'Entrega un trabajo o responde un cuestionario para sumar.') + '</span></div></section>';
+    return h;
+  }
+  function gmTarjeta(m) {
+    var h = '';
     if (m.ajustes && m.ajustes.length) {
       h += '<div class="panel"><h3>Mensajes del profe sobre tus puntos</h3>' + m.ajustes.map(function (a) {
         return '<div class="nota"><span class="chip ' + (a.puntos > 0 ? 'verde' : 'rojo') + '">' + (a.puntos > 0 ? '+' : '') + a.puntos + '</span> ' + esc(a.motivo) + ' · ' + esc(fFecha(a.fecha)) + '</div>';
@@ -2787,7 +2830,7 @@
   }
   function tiendaEst(m) {
     if (!m.tienda || !m.tienda.length) return '';
-    var h = '<div class="cab" style="margin:18px 0 10px"><h2>🛒 Tienda</h2><span class="nota">Tienes ' + m.monedas + ' 🪙</span></div><div class="panel"><div class="tienda">';
+    var h = '<div class="cab" id="tienda-est" style="margin:18px 0 10px;scroll-margin-top:80px"><h2>🛒 Tienda</h2><span class="nota">Tienes ' + m.monedas + ' 🪙</span></div><div class="panel"><div class="tienda">';
     h += m.tienda.map(function (x) {
       var precio = x.tipo === 'DONACION' ? 'de 1 a 50 🪙' : x.precio + ' 🪙';
       var lim = x.limite ? '<span class="nota"> · ' + x.usados + '/' + x.limite + ' este trimestre</span>' : '';
@@ -3254,7 +3297,7 @@
       '<text x="54" y="61" text-anchor="middle" font-size="25" font-weight="800" fill="#FFFFFF">' + (prom === null ? '—' : prom) + '</text></svg>' +
       '<div class="hero-txt"><div class="hero-sub">Mi promedio (sobre 10)</div><div class="hero-tit">' + frase + '</div>' +
       '<div class="chips"><span class="chip hero-chip">' + hechas + ' entrega(s)</span><span class="chip hero-ambar">' + pendientes + ' pendiente(s)</span></div>' +
-      nivelHtml(S.e && S.e.motivacion ? S.e.motivacion.nivel : null) + '</div></div>';
+      (S.e && S.e.motivacion ? '' : nivelHtml(null)) + '</div></div>';
   }
   function insigniasHtml(lista) {
     if (!lista || !lista.length) {
@@ -3580,6 +3623,7 @@
     });
     if (d.proyectos.length || (d.cuestionarios || []).length) {
       h += heroEstudiante(nNotas ? Math.round(suma / nNotas * 100) / 100 : null, hechas, pendientes);
+      if (d.motivacion) h += gmHero(d.motivacion);
       var mats = materiasHtml(trabajosEst());
       if (mats) h += '<div class="cab" style="margin:8px 0 10px"><h2>Mis materias</h2></div>' + mats;
       h += semanaHtml();
@@ -3785,6 +3829,7 @@
       visorMostrar({ nombre: 'Evidencia del estudiante', mime: c.mime, datos: i > 0 ? c.src.slice(i + 8) : '', url: c.url });
     },
     visorCerrar: function () { visorCerrar(); },
+    irTienda: function () { var t = document.getElementById('tienda-est'); if (t) t.scrollIntoView({ behavior: 'smooth', block: 'start' }); },
     ir: function (id) {
       S.vista = id; S.proyecto = null; S.det = null;
       if (id === 'seguimiento') { S.libro = null; S.cargandoLibro = ''; }
