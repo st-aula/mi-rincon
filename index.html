@@ -417,6 +417,16 @@
   input,select,textarea{border-radius:14px;border-color:#DCD9FF}
   .etapa{border-left:0;box-shadow:inset 5px 0 0 var(--pri)}
   .modal-caja{border-radius:26px}
+  .visor{position:fixed;inset:0;background:rgba(15,23,42,.62);z-index:65;display:flex;align-items:center;justify-content:center;padding:10px}
+  .visor-caja{background:#fff;border-radius:18px;width:100%;max-width:1000px;max-height:96vh;display:flex;flex-direction:column;box-shadow:0 20px 60px rgba(15,23,42,.35)}
+  .visor-cab{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 14px;border-bottom:1px solid #eceaf5}
+  .visor-cab b{font-size:15px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .visor-cuerpo{padding:12px;overflow:auto;flex:1}
+  .visor-cuerpo img{display:block;max-width:100%;height:auto;margin:0 auto;border-radius:8px}
+  .visor-cuerpo iframe{width:100%;height:70vh;border:0;border-radius:8px;background:#f4f2ff}
+  .visor-cuerpo video,.visor-cuerpo audio{width:100%}
+  .visor-bot{display:flex;flex-wrap:wrap;gap:8px;padding:10px 14px;border-top:1px solid #eceaf5}
+  .visor-bot .btn{width:auto;flex:1 1 130px;margin:0;text-decoration:none;text-align:center;display:inline-flex;align-items:center;justify-content:center}
   .vacio{border-radius:22px;border-color:#DCD9FF;background:#fff}
   .entrega{background:#F8F7FF;border:0;border-radius:18px}
   .subtab{border:0}
@@ -429,6 +439,16 @@
   .pos .n.bronce{background:#fed7aa;color:#9a3412}
   .pos .pts{margin-left:auto;font-weight:800;color:#4f46e5;white-space:nowrap}
   .mi-puesto{margin-top:12px;background:#f5f3ff;border-radius:12px;padding:10px 14px;font-size:14px}
+  .gm{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-bottom:10px}
+  .gm-c{background:#fff;border:1px solid var(--borde);border-radius:18px;padding:12px 14px;display:flex;flex-direction:column;gap:2px}
+  .gm-l{font-size:12px;color:var(--sub);font-weight:600}.gm-v{font-size:22px;line-height:1.2}.gm-n{font-size:12px;color:var(--sub)}
+  .gm-c .nvl-barra{background:#E5E1FA;margin:4px 0}.gm-c .nvl-barra span{background:#4F46E5}
+  .gm-sem{padding:12px 14px}
+  .tienda{display:grid;gap:8px}
+  .ti{display:grid;grid-template-columns:40px minmax(0,1fr) auto;gap:10px;align-items:center;border:1px solid var(--borde);border-radius:14px;padding:10px 12px}
+  .ti-ic{font-size:26px;text-align:center}.ti-ac{text-align:right;max-width:200px}
+  .enl-chk{margin:6px 0 10px;display:grid;gap:4px}
+  @media (max-width:560px){.ti{grid-template-columns:34px minmax(0,1fr)}.ti-ac{grid-column:1/-1;text-align:left;max-width:none}}
   .mision{border-left:5px solid #f59e0b}
   .mision.hecha{border-left-color:#10b981}
   .comodin-caja{border-left:5px solid #8b5cf6}
@@ -1455,10 +1475,13 @@
 
     var h = '<div class="chips" style="margin-top:12px">' + chipEntrega(ent, a) + (ent && ent.fecha_entrega ? '<span class="chip">Enviado: ' + esc(fFechaHora(ent.fecha_entrega)) + '</span>' : '') + '</div>';
     if (dd.sub) h += '<p class="nota">Integrantes: ' + esc(dd.sub) + '</p>';
-    h += '<h4>Trabajo entregado</h4>' + (ent && ent.contenido ? '<div class="caja-texto">' + esc(ent.contenido) + '</div>' : '<p class="nota">Sin texto.</p>');
+    var conDrive = !!(ent && ent.contenido && /(drive|docs)[.]google[.]com/i.test(ent.contenido));
+    h += '<h4>Trabajo entregado</h4>' + (ent && ent.contenido ? '<div class="caja-texto">' + enlazar(esc(ent.contenido)) + '</div>' +
+      (conDrive ? '<div id="enl-chk-' + esc(ent.id_entrega) + '" class="enl-chk"><span class="nota">Revisando si puede abrir los enlaces de Drive…</span></div>' : '') : '<p class="nota">Sin texto.</p>');
+    if (conDrive) setTimeout(function () { chequearEnlaces(ent.id_entrega); }, 60);
     if (archivos.length) {
       h += '<ul class="archivos">' + archivos.map(function (f) {
-        return '<li><a href="' + esc(f.url) + '" target="_blank" rel="noopener">' + esc(f.nombre_archivo) + '</a><span class="nota">' + esc(tamano(f.tamano_bytes)) + ' · ' + esc(nombreEstDet(f.id_estudiante)) + '</span></li>';
+        return '<li><a href="#" data-accion="verArch" data-id="' + esc(f.id_archivo) + '" title="Ver aquí">📄 ' + esc(f.nombre_archivo) + '</a><span class="nota">' + esc(tamano(f.tamano_bytes)) + ' · ' + esc(nombreEstDet(f.id_estudiante)) + '</span></li>';
       }).join('') + '</ul>';
     }
     if (enEq) {
@@ -1898,7 +1921,7 @@
         var foto;
         if (q.ev) {
           var c = EVC[r.id_intento + '|' + q.id_pregunta];
-          foto = '<div class="rv-foto" id="rqev-' + esc(q.id_pregunta) + '">' + (c ? htmlEv(c) : '<span class="nota">Cargando foto...</span>') + '</div>';
+          foto = '<div class="rv-foto" id="rqev-' + esc(q.id_pregunta) + '">' + (c ? htmlEv(c, r.id_intento + '|' + q.id_pregunta) : '<span class="nota">Cargando foto...</span>') + '</div>';
         } else {
           foto = '<div class="rv-foto vacia"><span>Sin evidencia</span></div>';
         }
@@ -1934,11 +1957,48 @@
     document.querySelector('.modal-caja').classList.add('ancho');
     cargarEvidencias();
   }
-  function htmlEv(c) {
+  function htmlEv(c, clave) {
     if (c.error) return '<span class="nota n-mal">' + esc(c.error) + '</span>';
     var link = c.url ? ' <a href="' + esc(c.url) + '" target="_blank" rel="noopener">Abrir en Drive</a>' : '';
-    if (c.src && c.mime.indexOf('image/') === 0) return '<a href="' + esc(c.url || c.src) + '" target="_blank" rel="noopener" title="Abrir en grande"><img src="' + c.src + '" alt="Evidencia del estudiante"></a>';
+    if (c.src && c.mime.indexOf('image/') === 0) return '<a href="#" data-accion="verEv" data-id="' + esc(clave || '') + '" title="Ver en grande"><img src="' + c.src + '" alt="Evidencia del estudiante"></a>';
+    if (c.src) return '<div class="rv-pdf">📄 Evidencia en PDF · <a href="#" data-accion="verEv" data-id="' + esc(clave || '') + '">Ver aquí</a>' + link + '</div>';
     return '<div class="rv-pdf">📄 Evidencia en PDF' + link + '</div>';
+  }
+  /* ---------- v3.2: visor de archivos (sin pedir permiso en Drive; el archivo sigue privado) ---------- */
+  var VISOR_URL = null;
+  function visorCerrar() {
+    var v = $('visor'); if (v && v.parentNode) v.parentNode.removeChild(v);
+    if (VISOR_URL) { try { window.URL.revokeObjectURL(VISOR_URL); } catch (e) {} VISOR_URL = null; }
+  }
+  function visorAbrir(titulo, cuerpo, botones) {
+    visorCerrar();
+    var v = document.createElement('div');
+    v.id = 'visor'; v.className = 'visor';
+    v.innerHTML = '<div class="visor-caja" role="dialog" aria-modal="true"><div class="visor-cab"><b>' + esc(titulo) + '</b><button type="button" class="cerrar" data-accion="visorCerrar" aria-label="Cerrar">×</button></div>' +
+      '<div class="visor-cuerpo">' + cuerpo + '</div><div class="visor-bot">' + (botones || '') + '<button type="button" class="btn sec" data-accion="visorCerrar">Cerrar</button></div></div>';
+    v.addEventListener('click', function (ev) { if (ev.target === v) visorCerrar(); });
+    document.body.appendChild(v);
+  }
+  function visorMostrar(r) {
+    var cuerpo = '', bot = '', mime = String(r.mime || ''), movil = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent || '');
+    if (r.datos) {
+      var bin = atob(r.datos), n = bin.length, u8 = new Uint8Array(n);
+      for (var i = 0; i < n; i++) u8[i] = bin.charCodeAt(i);
+      var url = window.URL.createObjectURL(new Blob([u8], { type: mime || 'application/octet-stream' }));
+      if (mime.indexOf('image/') === 0) cuerpo = '<img src="' + url + '" alt="' + esc(r.nombre) + '">';
+      else if (mime === 'application/pdf') cuerpo = movil ? '<p class="nota" style="font-size:15px">Toque «Abrir» para ver el PDF.</p>' : '<iframe src="' + url + '" title="' + esc(r.nombre) + '"></iframe>';
+      else if (mime.indexOf('video/') === 0) cuerpo = '<video src="' + url + '" controls></video>';
+      else if (mime.indexOf('audio/') === 0) cuerpo = '<audio src="' + url + '" controls></audio>';
+      else cuerpo = '<p class="nota" style="font-size:15px">Este tipo de archivo (Word, Excel, PowerPoint…) no se puede mostrar aquí. Descárguelo para abrirlo.</p>';
+      bot = '<a class="btn" href="' + url + '" target="_blank" rel="noopener">↗ Abrir</a><a class="btn sec" href="' + url + '" download="' + esc(r.nombre) + '">⬇ Descargar</a>';
+      VISOR_URL = url;
+    } else {
+      cuerpo = '<p class="nota" style="font-size:15px">' + (r.google ? 'Es un documento de Google: se abre en Drive.' : 'El archivo es muy grande para verlo aquí. Ábralo en Drive.') + '</p>';
+    }
+    if (r.url) bot += '<a class="btn sec" href="' + esc(r.url) + '" target="_blank" rel="noopener">Abrir en Drive</a>';
+    var url2 = VISOR_URL; VISOR_URL = null;   // que visorAbrir no lo borre
+    visorAbrir(r.nombre || 'Archivo', cuerpo, bot);
+    VISOR_URL = url2;
   }
   function cargarEvidencias() {
     var r = RQ;
@@ -1949,7 +2009,7 @@
       google.script.run.withSuccessHandler(function (x) {
         EVC[clave] = x && x.ok ? { url: x.datos.url, mime: x.datos.mime || '', src: x.datos.datos ? 'data:' + x.datos.mime + ';base64,' + x.datos.datos : '' } : { error: (x && x.mensaje) || 'No se pudo cargar.' };
         var el = $('rqev-' + q.id_pregunta);
-        if (el && RQ === r) el.innerHTML = htmlEv(EVC[clave]);
+        if (el && RQ === r) el.innerHTML = htmlEv(EVC[clave], clave);
         siguiente();
       }).withFailureHandler(function () {
         var el = $('rqev-' + q.id_pregunta);
@@ -2143,7 +2203,7 @@
         : (c.notas_el && c.usados ? '<span class="chip">🔒 Nota: ' + esc(c.notas_el) + '</span>' : '');
       var boton = c.disponible ? '<button type="button" class="btn chico" data-accion="empezarQuiz" data-id="' + esc(c.id_cuestionario) + '">' + (c.en_curso ? 'Continuar' : (c.usados ? 'Intentar de nuevo' : 'Empezar')) + '</button>'
         : '<span class="nota">' + (c.cerrado ? 'Cerrado' : (c.usados >= c.intentos ? 'Ya lo respondió' : 'Aún no está abierto')) + '</span>';
-      if (!c.disponible && c.puede_comodin && comodinesLibres() > 0) boton += botonComodin('INTENTO', c.id_cuestionario);
+      if (!c.disponible && c.puede_comodin && hayCanje('INTENTO')) boton += botonComodin('INTENTO', c.id_cuestionario);
       return '<div class="tarjeta-item"><div class="franja" style="background:#f59e0b"></div><div class="chips"><span class="chip amarillo">Cuestionario</span>' + (c.comodin ? '<span class="chip morado">Comodín: +1 intento</span>' : '') + (c.modo_examen ? '<span class="chip rojo">Modo examen</span>' : '') + nota + '</div>' +
         '<h3>' + esc(c.titulo) + '</h3>' + (c.asignatura ? '<p class="nota" style="margin:0">' + esc(c.asignatura) + '</p>' : '') + '<p class="nota">' + esc([c.n_preguntas + ' pregunta(s)', c.tiempo_min ? c.tiempo_min + ' minutos' : 'sin límite de tiempo',
           c.usados + ' de ' + c.intentos + ' intento(s)', c.cierra_en ? 'cierra ' + fFechaHora(c.cierra_en) : ''].filter(Boolean).join(' · ')) + '</p>' +
@@ -2650,6 +2710,7 @@
     var m = d.motivacion;
     if (!m) return '';
     var h = '', c = m.comodines;
+    h += gmTarjeta(m);
     if (m.misiones.length) {
       h += '<div class="cab" style="margin:18px 0 10px"><h2>Misiones</h2></div>' + m.misiones.map(function (x) {
         return '<div class="panel mision' + (x.cumplida ? ' hecha' : '') + '"><div class="chips">' + (x.cumplida ? '<span class="chip verde">Cumplida</span>' : '<span class="chip amarillo">Pendiente</span>') +
@@ -2658,17 +2719,24 @@
           '<p class="nota">' + esc(textoMision(x)) + '</p></div>';
       }).join('');
     }
-    if (m.tabla) h += tablaEst(m.tabla);
+    if (m.tabla_trim) h += tablaTrimEst(m.tabla_trim);
+    h += tiendaEst(m);
     h += '<div class="cab" style="margin:18px 0 10px"><h2>Mis insignias</h2></div>' + insigniasHtml(d.insignias);
-    if (c.activo) {
+    if (c.activo && (c.disponibles > 0 || c.ganados > 0)) {
       h += '<div class="comodin-linea"><span class="chip ' + (c.disponibles ? 'verde' : '') + '">' + c.disponibles + (c.disponibles === 1 ? ' comodín' : ' comodines') + '</span>' +
         '<span class="nota">Le falta(n) ' + c.faltan + ' insignia(s) para el próximo comodín.</span>' +
         '<details><summary>¿Qué es un comodín?</summary><p class="nota" style="margin:6px 0 0">Gana 1 por cada ' + c.por_comodin + ' insignias. Úselo para tener <b>1 día más de plazo</b> en una actividad o <b>1 intento más</b> en un cuestionario: busque el botón «Usar comodín».</p></details></div>';
     }
+    h += explicacionPuntos(m);
     return h;
   }
   function comodinesLibres() { return S.e && S.e.motivacion && S.e.motivacion.comodines.activo ? S.e.motivacion.comodines.disponibles : 0; }
   function botonComodin(tipo, id) {
+    if (comodinesLibres() <= 0) {
+      var x = canjeDe(tipo);
+      return x ? '<button type="button" class="btn sec chico comodin-btn" data-accion="canjearObj" data-id="' + tipo + '|' + esc(id) + '">' +
+        'Canjear ' + x.precio + ' 🪙: ' + (tipo === 'PLAZO' ? '+1 día de plazo' : '1 intento más') + '</button>' : '';
+    }
     return '<button type="button" class="btn sec chico comodin-btn" data-accion="usarComodin" data-id="' + tipo + '|' + esc(id) + '">' +
       (tipo === 'PLAZO' ? 'Usar comodín: +1 día de plazo' : 'Usar comodín: 1 intento más') + '</button>';
   }
@@ -2679,6 +2747,215 @@
     confirmar(txt + ' Ya no podrá recuperarlo.', function () {
       api('usarComodin', { tipo: p[0], id: p[1] }, function (r) { S.e = r; cerrarModal(); render(); toast('Comodín usado.'); });
     }, 'Sí, usar comodín', true);
+  }
+
+  /* ----- v3.3: motivación del estudiante (trimestre, racha, nivel, monedas, tienda) ----- */
+  var DET_TXT = { ENTREGA: 'entrega(s)', CUESTIONARIO: 'cuestionario(s)', APORTE: 'aporte(s) al equipo', MISION: 'misión(es)', INSIGNIA: 'insignia(s)', AJUSTE: 'ajuste(s) del profe' };
+  var EST_CANJE = { PENDIENTE: ['amarillo', 'Esperando al profe'], APROBADO: ['verde', 'Aprobado'], HECHO: ['verde', 'Hecho'], RECHAZADO: ['rojo', 'Rechazado · monedas devueltas'], ANULADO: ['', 'Anulado · monedas devueltas'] };
+  function chipCanje(e) { var x = EST_CANJE[e] || ['', e]; return '<span class="chip ' + x[0] + '">' + esc(x[1]) + '</span>'; }
+  function gmTarjeta(m) {
+    var n = m.nivel || { puntos: 0, desde: 0, hasta: null, nombre: '', siguiente: '' };
+    var pct = n.hasta ? Math.max(0, Math.min(100, Math.round((n.puntos - n.desde) / (n.hasta - n.desde) * 100))) : 100;
+    var trimTxt = m.trimestre && m.trimestre.num ? m.trimestre.num + '.º trimestre' : 'este período';
+    var h = '<div class="cab" style="margin:18px 0 10px"><h2>Mi progreso</h2><span class="nota">' + esc(trimTxt) + '</span></div><div class="gm">';
+    h += '<div class="gm-c"><span class="gm-l">⭐ Puntos del trimestre</span><b class="gm-v">' + m.puntos_trim + '</b><span class="gm-n">' + (m.tope ? 'de ' + m.tope + ' posibles · nunca bajan' : 'nunca bajan') + '</span></div>';
+    h += '<div class="gm-c"><span class="gm-l">🔥 Racha</span><b class="gm-v">' + m.racha + (m.racha === 1 ? ' semana' : ' semanas') + '</b><span class="gm-n">seguidas entregando todo a tiempo</span></div>';
+    h += '<div class="gm-c"><span class="gm-l">Nivel</span><b class="gm-v">' + esc(n.nombre) + '</b><div class="nvl-barra" role="img" aria-label="' + pct + '% del nivel"><span style="width:' + pct + '%"></span></div><span class="gm-n">' +
+      (n.hasta ? (n.hasta - n.puntos) + ' puntos para ' + esc(n.siguiente) + ' (' + n.hasta + ')' : '¡Nivel máximo!') + '</span></div>';
+    h += '<div class="gm-c"><span class="gm-l">🪙 Monedas</span><b class="gm-v">' + m.monedas + '</b><span class="gm-n">para canjear en la tienda</span></div></div>';
+    var d = m.det || {}, partes = Object.keys(d).map(function (k) { return d[k].n + ' ' + (DET_TXT[k] || k.toLowerCase()) + ' (' + (d[k].p > 0 ? '+' : '') + d[k].p + ')'; });
+    h += '<div class="panel gm-sem"><b>Esta semana ganaste ' + (m.semana || 0) + ' puntos</b>' + (partes.length ? '<div class="nota">' + esc(partes.join(' · ')) + '</div>' : '<div class="nota">Entrega un trabajo o responde un cuestionario para sumar.</div>') + '</div>';
+    if (m.ajustes && m.ajustes.length) {
+      h += '<div class="panel"><h3>Mensajes del profe sobre tus puntos</h3>' + m.ajustes.map(function (a) {
+        return '<div class="nota"><span class="chip ' + (a.puntos > 0 ? 'verde' : 'rojo') + '">' + (a.puntos > 0 ? '+' : '') + a.puntos + '</span> ' + esc(a.motivo) + ' · ' + esc(fFecha(a.fecha)) + '</div>';
+      }).join('') + '</div>';
+    }
+    return h;
+  }
+  function tablaTrimEst(t) {
+    var medalla = ['', ' oro', ' plata', ' bronce'];
+    var h = '<div class="cab" style="margin:18px 0 10px"><h2>Tabla del trimestre</h2><span class="nota">Los puntos se suman todo el trimestre</span></div><div class="panel">';
+    if (!t.top.length) h += '<p class="nota" style="margin:0">Nadie tiene puntos todavía. Entrega un trabajo o responde un cuestionario y sé el primero.</p>';
+    else {
+      h += '<div class="podio">' + t.top.map(function (x) {
+        return '<div class="pos' + (x.yo ? ' yo' : '') + '"><span class="n' + (medalla[x.puesto] || '') + '">' + x.puesto + '</span><span>' + esc(x.nombre) + (x.yo ? ' (tú)' : '') + (x.racha >= 2 ? ' <span class="nota">🔥' + x.racha + '</span>' : '') + '</span><span class="pts">' + x.puntos + ' pts</span></div>';
+      }).join('') + '</div>';
+      h += '<div class="mi-puesto">' + (t.puesto ? 'Vas en el puesto <b>' + t.puesto + '</b> con <b>' + t.puntos + '</b> puntos.' + (t.faltan ? ' Te faltan <b>' + t.faltan + '</b> para subir un puesto.' : (t.puesto === 1 ? ' ¡Vas en primer lugar!' : ''))
+        : 'Aún no tienes puntos este trimestre.') + '</div>';
+    }
+    return h + '</div>';
+  }
+  function tiendaEst(m) {
+    if (!m.tienda || !m.tienda.length) return '';
+    var h = '<div class="cab" style="margin:18px 0 10px"><h2>🛒 Tienda</h2><span class="nota">Tienes ' + m.monedas + ' 🪙</span></div><div class="panel"><div class="tienda">';
+    h += m.tienda.map(function (x) {
+      var precio = x.tipo === 'DONACION' ? 'de 1 a 50 🪙' : x.precio + ' 🪙';
+      var lim = x.limite ? '<span class="nota"> · ' + x.usados + '/' + x.limite + ' este trimestre</span>' : '';
+      var accion;
+      if (x.tipo === 'INTENTO' || x.tipo === 'PLAZO') accion = '<span class="nota">' + (x.tipo === 'INTENTO' ? 'Aparece en el cuestionario cuando ya usaste tus intentos.' : 'Aparece en la actividad cuando la necesites.') + '</span>';
+      else accion = x.puede ? '<button type="button" class="btn chico" data-accion="canjearItem" data-id="' + esc(x.id_item) + '">Canjear</button>' : '<span class="nota">' + esc(x.razon) + '</span>';
+      return '<div class="ti"><div class="ti-ic">' + esc(x.icono) + '</div><div class="ti-tx"><b>' + esc(x.nombre) + '</b><div class="nota">' + esc(x.descripcion) + '</div>' +
+        '<div><span class="chip morado">' + esc(precio) + '</span>' + (x.aprobacion ? ' <span class="chip">el profe lo aprueba</span>' : '') + lim + '</div></div><div class="ti-ac">' + accion + '</div></div>';
+    }).join('') + '</div>';
+    if (m.canjes && m.canjes.length) {
+      h += '<details style="margin-top:12px"><summary style="cursor:pointer;font-weight:700">Mis canjes (' + m.canjes.length + ')</summary>' + m.canjes.map(function (c) {
+        var mon = c.tipo === 'RECIBIDO' ? '+' + (-c.precio) + ' 🪙' : '−' + c.precio + ' 🪙';
+        return '<div class="nota" style="margin-top:6px">' + chipCanje(c.estado) + ' <b>' + esc(c.item) + '</b>' + (c.objetivo ? ' · ' + esc((c.tipo === 'RECIBIDO' ? 'de ' : '') + c.objetivo) : '') + ' · ' + mon + ' · ' + esc(fFechaHora(c.fecha)) + (c.nota ? ' · «' + esc(c.nota) + '»' : '') + '</div>';
+      }).join('') + '</details>';
+    }
+    return h + '</div>';
+  }
+  function explicacionPuntos(m) {
+    var t = m.tope ? m.tope : 0, n = m.nivel || {};
+    return '<details class="panel gm-exp"><summary style="cursor:pointer;font-weight:700">🎮 ¿Cómo funcionan mis puntos?</summary>' +
+      '<p class="nota" style="margin-top:8px">Todo lo que haces en Mi Rincón te da <b>puntos</b> y <b>monedas 🪙</b>:</p><ul class="nota" style="margin:4px 0 0 18px">' +
+      '<li>Entregar una actividad: <b>10</b> (y <b>5</b> más si es a tiempo). En equipo, ganan quienes aportaron.</li>' +
+      '<li>Cada aporte a tu equipo: <b>1</b> (hasta 10 por semana).</li>' +
+      '<li>Responder un cuestionario: <b>5</b> + tu nota (si sacas 9, ganas 14).</li>' +
+      '<li>Cumplir una misión o recibir una insignia: los puntos que diga el profe.</li></ul>' +
+      '<p class="nota"><b>⭐ Puntos del trimestre:</b> se suman todo el trimestre y <b>nunca se pierden</b>' + (t ? ' (hasta ' + t + ')' : '') + '. Con ellos subes en la tabla y de nivel. Al empezar el siguiente trimestre, todos empiezan de nuevo.</p>' +
+      '<p class="nota"><b>🔥 Racha:</b> cuenta las semanas seguidas en que entregaste todo a tiempo. Si te atrasas, vuelve a 0, pero tus puntos no se pierden.</p>' +
+      '<p class="nota"><b>🪙 Monedas:</b> las ganas igual que los puntos y las gastas en la tienda (otro intento, más plazo, asesoría…). Al canjear, tus puntos y tu puesto <b>no bajan</b>.</p>' +
+      '<p class="nota"><b>👀 Ojo:</b> el profe puede premiarte o quitarte puntos (por ejemplo, si haces trampa) y siempre verás el motivo. En exámenes importantes puede no haber canjes.</p>' +
+      '<p class="nota"><b>En pocas palabras:</b> cuanto más trabajas y más puntual eres, más subes. Tus puntos se quedan contigo todo el trimestre y tus monedas te dan segundas oportunidades.</p></details>';
+  }
+  function canjeDe(tipo) {
+    var t = S.e && S.e.motivacion && S.e.motivacion.tienda;
+    return t ? t.filter(function (x) { return x.tipo === tipo; })[0] || null : null;
+  }
+  function hayCanje(tipo) { var x = canjeDe(tipo); return comodinesLibres() > 0 || !!(x && x.puede); }
+  function canjearObj(v) {
+    var p = v.split('|'), x = canjeDe(p[0]);
+    if (!x) return;
+    var proy = porId(S.e.proyectos, 'id_proyecto', S.proyecto);
+    var txt = p[0] === 'PLAZO' ? '¿Canjear ' + x.precio + ' 🪙 por 1 día más de plazo en esta actividad?' + (proy && proy.modalidad === 'EQUIPO' ? ' El día extra es para todo tu equipo.' : '')
+      : '¿Canjear ' + x.precio + ' 🪙 por 1 intento más en este cuestionario?';
+    confirmar(txt + (x.aprobacion ? ' Tu profe debe aprobarlo.' : ''), function () {
+      api('canjear', { id_item: x.id_item, id_objetivo: p[1] }, function (r) { S.e = r; cerrarModal(); render(); toast(x.aprobacion ? 'Solicitud enviada a tu profe.' : 'Canje hecho.'); });
+    }, 'Sí, canjear', true);
+  }
+  function canjearItem(id) {
+    var m = S.e.motivacion, x = (m.tienda || []).filter(function (t) { return t.id_item === id; })[0];
+    if (!x) return;
+    var campos = [];
+    if (x.tipo === 'DONACION') {
+      campos.push({ n: 'id_destino', l: '¿A quién le donas?', t: 'select', ops: [['', '— Elige —']].concat((m.compas || []).map(function (c) { return [c.id, c.nombre]; })), req: true });
+      campos.push({ n: 'monto', l: '¿Cuántas monedas? (tienes ' + m.monedas + ')', t: 'number', def: 5, req: true });
+      campos.push({ n: 'detalle', l: 'Mensaje (opcional)', ph: 'Ej.: para que pueda repetir el cuestionario' });
+    } else {
+      campos.push({ n: 'detalle', l: '¿Para qué tema, actividad o día? (opcional)', t: 'textarea', filas: 2 });
+    }
+    abrirForm(x.icono + ' ' + x.nombre + (x.tipo === 'DONACION' ? '' : ' · ' + x.precio + ' 🪙'), campos, null, function (d) {
+      d.id_item = x.id_item;
+      api('canjear', d, function (r) { S.e = r; cerrarModal(); render(); toast(x.aprobacion ? 'Solicitud enviada a tu profe.' : 'Canje hecho.'); });
+    }, x.aprobacion ? 'Enviar al profe' : 'Canjear');
+  }
+
+  /* ----- v3.3: motivación del docente (reglas, solicitudes, tabla del trimestre, tienda, ajustes) ----- */
+  var TIPO_ITEM = { INTENTO: 'Automático en cuestionarios', PLAZO: 'Automático en actividades', DONACION: 'Entre compañeros', SOLICITUD: 'Solicitud' };
+  function panelesMotDoc(M) {
+    var X = M.extra || {}, R = X.reglas || {}, h = '';
+    var tt = X.trimestre && X.trimestre.num ? X.trimestre.num + '.º trimestre (desde ' + fFecha(X.trimestre.ini) + ')' : 'Sin fechas de trimestre: se cuenta todo el año';
+    h += '<div class="panel"><h3>Trimestre y reglas</h3><p class="nota">' + esc(tt) + ' · Tope: <b>' + (R.tope ? R.tope + ' puntos' : 'sin tope') + '</b> · Niveles: 🥉 ' + R.bronce + ' · 🥈 ' + R.plata + ' · 🥇 ' + R.oro + '</p>' +
+      '<div class="botones"><button type="button" class="btn sec chico" data-accion="cfgMot">Cambiar fechas, tope y niveles</button></div></div>';
+    var P = X.pendientes || [];
+    h += '<div class="panel"><h3>Solicitudes de canje' + (P.length ? ' <span class="chip amarillo">' + P.length + '</span>' : '') + '</h3>' + (P.length ? '<div class="lista">' + P.map(function (c) {
+      return '<div class="actividad"><div class="act-info"><div class="fila-nombre">' + esc(c.estudiante) + ' · ' + esc(c.item) + '</div><div class="nota">' +
+        esc([c.objetivo ? (c.tipo === 'DONACION' ? 'Para: ' : '') + c.objetivo : '', c.detalle ? '«' + c.detalle + '»' : '', c.precio + ' 🪙', fFechaHora(c.fecha)].filter(Boolean).join(' · ')) + '</div></div>' +
+        '<div class="botones"><button type="button" class="btn chico" data-accion="aprobarCanje" data-id="' + esc(c.id_canje) + '">Aprobar</button><button type="button" class="btn peligro-sec chico" data-accion="rechazarCanje" data-id="' + esc(c.id_canje) + '">Rechazar</button></div></div>';
+    }).join('') + '</div>' : '<p class="nota">No hay solicitudes pendientes.</p>') + '</div>';
+    h += '<div class="panel"><h3>Tabla del trimestre</h3><p class="nota">' + (M.tabla_visible ? 'Sus estudiantes ven el Top 10 y su puesto.' : 'La tabla está <b>oculta</b> para los estudiantes (CONFIGURACION: MOSTRAR_TABLA_POSICIONES = NO).') +
+      ' «Sobre 10» = puntos del trimestre ÷ ' + (R.tope || 'el mayor puntaje') + ' × 10, por si quiere usarlo en su ponderación.</p>' +
+      '<div class="botones"><button type="button" class="btn sec chico" data-accion="copiarPond">📋 Copiar nombres y «sobre 10»</button><button type="button" class="btn sec chico" data-accion="ajustarUI">± Ajustar puntos</button></div>' +
+      '<div class="tabla-wrap"><table class="libro"><thead><tr><th>#</th><th class="col-nombre">Estudiante</th><th>Trimestre</th><th>Racha</th><th>Nivel</th><th>Monedas</th><th>Esta semana</th><th>Sobre 10</th><th></th></tr></thead><tbody>' +
+      M.tabla.map(function (f, i) {
+        return '<tr><td>' + (f.trim ? i + 1 : '—') + '</td><td class="col-nombre">' + esc(f.nombre) + '</td><td><b>' + f.trim + '</b></td><td>' + (f.racha ? '🔥 ' + f.racha : '0') + '</td><td>' + esc(f.nivel) + '</td><td>' + f.monedas + '</td><td>' + f.semana + '</td><td>' + sobre10(f.trim, M) + '</td>' +
+          '<td><button type="button" class="btn sec chico" data-accion="ajustarUI" data-id="' + esc(f.id) + '">±</button></td></tr>';
+      }).join('') + '</tbody></table></div></div>';
+    var T = X.tienda || [];
+    h += '<div class="panel"><h3>🛒 Tienda</h3><p class="nota">Lo que sus estudiantes pueden canjear con sus monedas. Usted decide el precio, el límite por trimestre y si necesita su aprobación.</p><div class="lista">' + T.map(function (x) {
+      return '<div class="actividad"><div class="act-info"><div class="fila-nombre">' + esc(x.icono + ' ' + x.nombre) + '</div><div class="chips">' +
+        '<span class="chip ' + (x.activo ? 'verde' : '') + '">' + (x.activo ? 'Activo' : 'Desactivado') + '</span><span class="chip morado">' + (x.tipo === 'DONACION' ? '1 a 50 🪙' : x.precio + ' 🪙') + '</span>' +
+        '<span class="chip">' + (x.limite ? 'máx. ' + x.limite + ' por trimestre' : 'sin límite') + '</span><span class="chip">' + (x.aprobacion ? 'Usted aprueba' : 'Automático') + '</span><span class="chip">' + esc(TIPO_ITEM[x.tipo] || x.tipo) + '</span></div>' +
+        (x.descripcion ? '<div class="nota">' + esc(x.descripcion) + '</div>' : '') + '</div><div class="botones"><button type="button" class="btn sec chico" data-accion="editarItem" data-id="' + esc(x.id_item) + '">Editar</button>' +
+        (x.tipo === 'SOLICITUD' ? '<button type="button" class="btn peligro-sec chico" data-accion="eliminarItem" data-id="' + esc(x.id_item) + '">Eliminar</button>' : '') + '</div></div>';
+    }).join('') + '</div><div class="botones"><button type="button" class="btn chico" data-accion="editarItem" data-id="">+ Nuevo canje</button></div></div>';
+    var A = X.ajustes || [], C = X.canjes || [];
+    h += '<div class="panel"><h3>Ajustes de puntos</h3>' + (A.length ? '<div class="lista">' + A.map(function (a) {
+      return '<div class="actividad"><div class="act-info"><div class="fila-nombre">' + esc(a.estudiante) + ' · <span class="chip ' + (a.puntos > 0 ? 'verde' : 'rojo') + '">' + (a.puntos > 0 ? '+' : '') + a.puntos + '</span></div><div class="nota">' + esc(a.motivo + ' · ' + fFechaHora(a.fecha)) + '</div></div>' +
+        '<button type="button" class="btn peligro-sec chico" data-accion="anularAjuste" data-id="' + esc(a.id_ajuste) + '">Anular</button></div>';
+    }).join('') + '</div>' : '<p class="nota">Aún no hay ajustes. Use «± Ajustar puntos» para premiar o descontar con un motivo.</p>') + '</div>';
+    h += '<div class="panel"><h3>Canjes recientes</h3>' + (C.length ? '<div class="lista">' + C.map(function (c) {
+      var vig = c.estado === 'APROBADO' || c.estado === 'HECHO';
+      return '<div class="actividad"><div class="act-info"><div class="fila-nombre">' + esc(c.estudiante) + ' · ' + esc(c.item) + ' ' + chipCanje(c.estado) + '</div><div class="nota">' +
+        esc([c.objetivo ? (c.tipo === 'DONACION' ? 'Para: ' : '') + c.objetivo : '', c.detalle ? '«' + c.detalle + '»' : '', c.precio + ' 🪙', fFechaHora(c.fecha), c.nota].filter(Boolean).join(' · ')) + '</div></div>' +
+        (vig ? '<button type="button" class="btn peligro-sec chico" data-accion="anularCanje" data-id="' + esc(c.id_canje) + '">Anular</button>' : '') + '</div>';
+    }).join('') + '</div>' : '<p class="nota">Nadie ha canjeado todavía.</p>') + '</div>';
+    return h;
+  }
+  function sobre10(pts, M) {
+    var R = (M.extra && M.extra.reglas) || {}, base = R.tope || Math.max.apply(null, M.tabla.map(function (f) { return f.trim; }).concat([0]));
+    return base ? (Math.round(Math.min(pts, base) / base * 1000) / 100).toFixed(2).replace('.', ',') : '—';
+  }
+  function itemPorId(id) { return ((S.mot && S.mot.extra && S.mot.extra.tienda) || []).filter(function (x) { return x.id_item === id; })[0] || null; }
+  function formItem(id) {
+    var x = id ? itemPorId(id) : null, auto = x && x.tipo !== 'SOLICITUD';
+    var campos = [
+      { n: 'icono', l: 'Ícono (un emoji)', def: '🎁' },
+      { n: 'nombre', l: 'Nombre del canje', req: true, ph: 'Ej.: Escoger la música de la clase' },
+      { n: 'descripcion', l: 'Descripción para los estudiantes', t: 'textarea', filas: 2 }];
+    if (!x || x.tipo !== 'DONACION') campos.push({ n: 'precio', l: 'Precio en monedas', t: 'number', def: 20 });
+    campos.push({ n: 'limite', l: 'Máximo de veces por trimestre (0 = sin límite)', t: 'number', def: 2 });
+    campos.push({ n: 'aprobacion', l: auto ? 'Necesita mi aprobación (si no, es automático)' : 'Necesita mi aprobación', t: 'checkbox', def: true });
+    campos.push({ n: 'activo', l: 'Activo (los estudiantes lo ven)', t: 'checkbox', def: true });
+    abrirForm(x ? 'Editar canje' : 'Nuevo canje', campos, x ? { icono: x.icono, nombre: x.nombre, descripcion: x.descripcion, precio: x.precio, limite: x.limite, aprobacion: x.aprobacion, activo: x.activo } : null, function (d) {
+      d.id_item = x ? x.id_item : ''; d.id_curso = S.cursoM;
+      api('guardarItemTienda', d, function (r) { trasMot(r); toast('Tienda actualizada.'); });
+    });
+  }
+  function formAjuste(idEst) {
+    var M = S.mot;
+    abrirForm('Ajustar puntos', [
+      { n: 'id_estudiante', l: 'Estudiante', t: 'select', ops: [['', '— Elija —']].concat(M.estudiantes.map(function (e) { return [e.id, e.nombre]; })), req: true },
+      { n: 'puntos', l: 'Puntos (positivo suma, negativo resta)', t: 'number', def: 10, req: true },
+      { n: 'motivo', l: 'Motivo (el estudiante lo verá)', req: true, ph: 'Ej.: Ayudó a explicar el tema a sus compañeros' }
+    ], idEst ? { id_estudiante: idEst } : null, function (d) {
+      d.id_curso = S.cursoM;
+      api('ajustarPuntos', d, function (r) { trasMot(r); toast('Puntos ajustados.'); });
+    });
+  }
+  function formCfgMot() {
+    var R = (S.mot.extra && S.mot.extra.reglas) || {};
+    abrirForm('Trimestre y reglas', [
+      { n: 't1', l: 'Inicio del 1.er trimestre', t: 'date' }, { n: 't2', l: 'Inicio del 2.º trimestre', t: 'date' }, { n: 't3', l: 'Inicio del 3.er trimestre', t: 'date' },
+      { n: 'tope', l: 'Tope de puntos por trimestre (0 = sin tope)', t: 'number' },
+      { n: 'bronce', l: 'Puntos para 🥉 Bronce', t: 'number' }, { n: 'plata', l: 'Puntos para 🥈 Plata', t: 'number' }, { n: 'oro', l: 'Puntos para 🥇 Oro', t: 'number' }
+    ], R, function (d) {
+      d.id_curso = S.cursoM;
+      api('guardarConfigMot', d, function (r) { trasMot(r); toast('Reglas guardadas.'); });
+    });
+  }
+  var TAB = String.fromCharCode(9);
+  function copiarPond() {
+    var M = S.mot, txt = M.tabla.map(function (f) { return f.nombre + TAB + f.trim + TAB + sobre10(f.trim, M); }).join(String.fromCharCode(10));
+    var ok = false, ta = document.createElement('textarea');
+    ta.value = txt; ta.style.position = 'fixed'; ta.style.opacity = '0'; document.body.appendChild(ta); ta.select();
+    try { ok = document.execCommand('copy'); } catch (e) { ok = false; }
+    document.body.removeChild(ta);
+    if (ok) toast('Copiado: péguelo en su Excel (nombre · puntos · sobre 10).');
+    else if (navigator.clipboard) navigator.clipboard.writeText(txt).then(function () { toast('Copiado: péguelo en su Excel.'); }, function () { toast('No se pudo copiar. Intente de nuevo.', 'err'); });
+  }
+  /* ----- v3.3: ¿el docente puede abrir los enlaces de Drive de la entrega? ----- */
+  function chequearEnlaces(idEnt) {
+    api('revisarEnlaces', { id_entrega: idEnt }, function (r) {
+      var el = $('enl-chk-' + idEnt);
+      if (!el) return;
+      if (!r.length) { el.innerHTML = ''; return; }
+      el.innerHTML = r.map(function (x) {
+        return '<div class="nota">' + (x.ok === true ? '<span class="chip verde">🔓 Puede abrirlo</span>' : x.ok === false ? '<span class="chip rojo">🔒 Privado: pídale que lo comparta</span>' : '<span class="chip">Enlace</span>') +
+          ' <a href="' + esc(x.url) + '" target="_blank" rel="noopener">' + esc(x.url.length > 70 ? x.url.slice(0, 70) + '…' : x.url) + '</a></div>';
+      }).join('');
+    });
   }
 
   /* ----- Motivación: docente ----- */
@@ -2693,7 +2970,7 @@
   var TIPOS_MISION = { MANUAL: 'La marco yo', ENTREGA: 'Entregar a tiempo', NOTA: 'Nota mínima' };
   function vMotivacion() {
     var cursos = S.d.cursos.slice().sort(porTexto(nombreCurso));
-    var h = cabecera('Motivación', '') + '<p class="nota" style="margin:-6px 0 14px">Misiones, insignias, comodines y tabla de posiciones para animar a sus estudiantes.</p>';
+    var h = cabecera('Motivación', '') + '<p class="nota" style="margin:-6px 0 14px">Puntos del trimestre, racha, niveles, tienda de canjes, misiones e insignias para animar a sus estudiantes.</p>';
     if (!cursos.length) return h + vacio('Primero cree un curso en la pestaña Cursos.');
     if (!porId(cursos, 'id_curso', S.cursoM)) S.cursoM = cursos[0].id_curso;
     h += '<div class="panel filtros"><label style="margin-top:0">Curso</label><select data-cambio="cursoM">' + cursos.map(function (c) {
@@ -2706,7 +2983,9 @@
     var activas = M.misiones.filter(function (m) { return m.abierta; }).length;
     h += '<div class="stats"><div class="stat"><b>' + activas + '</b><span>Misiones abiertas</span></div>' +
       '<div class="stat"><b>' + M.insignias.length + '</b><span>Insignias entregadas</span></div>' +
-      '<div class="stat"><b>' + M.comodines.length + '</b><span>Comodines usados</span></div></div>';
+      '<div class="stat"><b>' + M.comodines.length + '</b><span>Comodines usados</span></div>' +
+      '<div class="stat"><b>' + ((M.extra && M.extra.pendientes) || []).length + '</b><span>Canjes por aprobar</span></div></div>';
+    h += panelesMotDoc(M);
     h += '<div class="panel"><h3>Misiones</h3>' + (M.misiones.length ? '<div class="lista">' + M.misiones.map(function (m) {
       return '<div class="actividad"><div class="act-info"><div class="chips"><span class="chip morado">' + esc(TIPOS_MISION[m.tipo] || '') + '</span><span class="chip">+' + esc(m.puntos) + ' pts</span>' +
         (m.abierta ? (m.cierra_en ? '<span class="chip amarillo">Hasta ' + esc(fFechaHora(m.cierra_en)) + '</span>' : '<span class="chip verde">Abierta</span>') : '<span class="chip">Cerrada</span>') + '</div>' +
@@ -2717,13 +2996,6 @@
         '<button type="button" class="btn sec chico" data-accion="editarMis" data-id="' + esc(m.id_mision) + '">Editar</button>' +
         '<button type="button" class="btn peligro-sec chico" data-accion="eliminarMis" data-id="' + esc(m.id_mision) + '">Eliminar</button></div></div></div>';
     }).join('') + '</div>' : '<p class="nota">Aún no hay misiones. Cree una con «+ Nueva misión». Ejemplo: «Entrega el taller antes del viernes».</p>') + '</div>';
-    h += '<div class="panel"><h3>Tabla de posiciones</h3><p class="nota">' + (M.tabla_visible
-      ? 'Sus estudiantes ven el <b>Top 10 de la semana</b> y su propio puesto. Usted ve a todos.'
-      : 'La tabla está <b>oculta</b> para los estudiantes (CONFIGURACION: MOSTRAR_TABLA_POSICIONES = NO).') + ' Se reinicia cada lunes.</p>' +
-      '<div class="tabla-wrap"><table class="libro"><thead><tr><th>Puesto</th><th class="col-nombre">Estudiante</th><th>Esta semana</th><th>Todo el año</th></tr></thead><tbody>' +
-      M.tabla.map(function (f) {
-        return '<tr><td><b>' + (f.puesto || '—') + '</b></td><td class="col-nombre">' + esc(f.nombre) + '</td><td><b>' + f.semana + '</b></td><td>' + f.total + '</td></tr>';
-      }).join('') + '</tbody></table></div></div>';
     h += '<div class="panel"><h3>Insignias que usted entregó</h3>' + (M.insignias.length ? '<div class="lista">' + M.insignias.map(function (b) {
       return '<div class="actividad"><div class="act-info"><div class="fila-nombre">' + esc(b.nombre) + ' · ' + esc(b.estudiante) + '</div><div class="nota">' +
         esc([b.mensaje, '+' + b.puntos + ' pts', b.fecha].filter(Boolean).join(' · ')) + '</div></div>' +
@@ -3433,7 +3705,7 @@
         return '<div class="actividad"><div class="act-info"><div class="fila-nombre">' + esc(a.titulo) + '</div><div class="chips">' + chipPlazo(a) +
           '<span class="chip">' + esc(TIPOS_ENTREGA[a.tipo_entrega] || '') + '</span><span class="chip">' + esc(a.puntaje_maximo) + ' puntos</span>' +
           (a.comodin ? '<span class="chip morado">Comodín: +1 día</span>' : '') + '</div>' +
-          (a.puede_comodin && comodinesLibres() > 0 ? '<div class="botones" style="margin-top:6px">' + botonComodin('PLAZO', a.id_actividad) + '</div>' : '') +
+          (a.puede_comodin && hayCanje('PLAZO') ? '<div class="botones" style="margin-top:6px">' + botonComodin('PLAZO', a.id_actividad) + '</div>' : '') +
           (a.instrucciones ? '<p class="texto">' + enlazar(esc(a.instrucciones)) + '</p>' : '') + cajaEntrega(a, p) + '</div></div>';
       }).join('') + '</div>' : '<p class="nota">Sin actividades todavía.</p>';
       h += '</div>';
@@ -3501,6 +3773,18 @@
 
   /* ---------- Acciones de botones ---------- */
   var ACCIONES_UI = {
+    verArch: function (id, el) {
+      var nom = el ? String(el.textContent || '').replace('📄', '').trim() : 'Archivo';
+      visorAbrir(nom, '<p class="nota" style="font-size:15px">Abriendo el archivo…</p>', '');
+      api('verArchivoEntrega', { id_archivo: id }, function (r) { if ($('visor')) visorMostrar(r); });
+    },
+    verEv: function (clave) {
+      var c = EVC[clave];
+      if (!c || !c.src) return;
+      var i = c.src.indexOf(';base64,');
+      visorMostrar({ nombre: 'Evidencia del estudiante', mime: c.mime, datos: i > 0 ? c.src.slice(i + 8) : '', url: c.url });
+    },
+    visorCerrar: function () { visorCerrar(); },
     ir: function (id) {
       S.vista = id; S.proyecto = null; S.det = null;
       if (id === 'seguimiento') { S.libro = null; S.cargandoLibro = ''; }
@@ -3614,6 +3898,17 @@
     autoQ: function (id) { manualQ(id, ''); },
     nuevaPreg: function () { formPregunta(null); },
     usarComodin: usarComodin,
+    canjearObj: canjearObj,
+    canjearItem: canjearItem,
+    cfgMot: function () { formCfgMot(); },
+    aprobarCanje: function (id) { api('resolverCanje', { id_canje: id, aprobar: true }, function (r) { trasMot(r); toast('Canje aprobado.'); }); },
+    rechazarCanje: function (id) { confirmar('¿Rechazar esta solicitud? Se le devuelven las monedas al estudiante.', function () { api('resolverCanje', { id_canje: id, aprobar: false }, function (r) { trasMot(r); toast('Solicitud rechazada.'); }); }, 'Sí, rechazar'); },
+    anularCanje: function (id) { confirmar('¿Anular este canje? Se devuelven las monedas y se quita lo que dio (intento extra o plazo).', function () { api('anularCanje', { id_canje: id }, function (r) { trasMot(r); toast('Canje anulado.'); }); }, 'Sí, anular'); },
+    editarItem: function (id) { formItem(id); },
+    eliminarItem: function (id) { confirmar('¿Eliminar este canje de la tienda?', function () { api('eliminarItemTienda', { id_item: id, id_curso: S.cursoM }, function (r) { trasMot(r); toast('Eliminado.'); }); }, 'Sí, eliminar'); },
+    ajustarUI: function (id) { formAjuste(id); },
+    anularAjuste: function (id) { confirmar('¿Anular este ajuste de puntos?', function () { api('anularAjuste', { id_ajuste: id }, function (r) { trasMot(r); toast('Ajuste anulado.'); }); }, 'Sí, anular'); },
+    copiarPond: function () { copiarPond(); },
     nuevoMaterial: function () { formMaterial(); },
     guardarMaterial: guardarMaterial,
     vistasMat: verVistasMat,
