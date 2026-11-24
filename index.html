@@ -444,6 +444,9 @@
   .gm-l{font-size:12px;color:var(--sub);font-weight:600}.gm-v{font-size:22px;line-height:1.2}.gm-n{font-size:12px;color:var(--sub)}
   .gm-c .nvl-barra{background:#E5E1FA;margin:4px 0}.gm-c .nvl-barra span{background:#4F46E5}
   .gm-sem{padding:12px 14px}
+  .btn-peligro{color:#B42318!important;border-color:#F3B6AF!important}
+  .btn-rojo{background:#B42318!important;border-color:#B42318!important;color:#fff!important}
+  .lista-elim{max-height:240px;overflow:auto;border:1px solid var(--borde,#E4E2F3);border-radius:12px;padding:8px 12px;margin:10px 0;font-size:14px;line-height:1.7}
   .gmx{background:linear-gradient(135deg,#1B1740 0%,#3B2F9E 55%,#6D28D9 100%);color:#fff;border-radius:28px;padding:18px;margin:0 0 14px;box-shadow:0 12px 28px rgba(59,47,158,.28)}
   .gmx-top{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:14px}
   .gmx-k{font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:#C9C3FF}
@@ -1171,7 +1174,8 @@
       cursos.map(function (c) { return '<option value="' + esc(c.id_curso) + '"' + (c.id_curso === S.curso ? ' selected' : '') + '>' + esc(nombreCurso(c)) + '</option>'; }).join('') + '</select>' +
       '<div class="botones"><button type="button" class="btn chico" data-accion="pegarLista">Pegar lista de estudiantes</button>' +
       '<button type="button" class="btn sec chico" data-accion="nuevoEstudiante">+ Agregar uno</button>' +
-      '<button type="button" class="btn sec chico" data-accion="clavesSeleccionados">Nueva clave a seleccionados</button></div>' +
+      '<button type="button" class="btn sec chico" data-accion="clavesSeleccionados">Nueva clave a seleccionados</button>' +
+      '<button type="button" class="btn sec chico btn-peligro" data-accion="eliminarSeleccionados">🗑 Eliminar seleccionados</button></div>' +
       '<input id="busca-est" class="buscar" placeholder="Buscar por nombre o usuario" value="' + esc(S.busca) + '"></div><div id="lista-est"></div>';
     return h;
   }
@@ -1246,6 +1250,34 @@
         mostrarCredenciales(r.credenciales, [], 'Nuevas contraseñas');
       });
     }, 'Crear nuevas contraseñas');
+  }
+  var ELIM_IDS = [];
+  function pedirEliminar(ids) {
+    api('eliminarEstudiantes', { ids: ids, confirmado: false }, function (r) {
+      var L = r.revision || [];
+      ELIM_IDS = L.map(function (x) { return x.id; });
+      var conDatos = L.filter(function (x) { return x.entregas || x.intentos || x.ingreso; });
+      var h = '<p class="nota" style="margin-top:12px">Se quitarán <b>' + L.length + '</b> estudiante(s) de <b>' + esc(nombreCurso(porId(S.d.cursos, 'id_curso', S.curso))) + '</b>. Ya no aparecerán en el curso ni podrán ingresar con ese usuario. Sus datos no se borran del todo: quedan guardados por si fue un error.</p>';
+      if (conDatos.length) {
+        h += '<div class="alerta err"><b>Atención:</b> ' + (conDatos.length === 1 ? '1 de ellos ya usó su cuenta' : conDatos.length + ' de ellos ya usaron su cuenta') + '. Revise que no sean estudiantes reales de este curso:<ul>' + conDatos.map(function (x) {
+          var q = [];
+          if (x.entregas) q.push(x.entregas + ' entrega(s)');
+          if (x.intentos) q.push(x.intentos + ' cuestionario(s)');
+          if (!q.length && x.ingreso) q.push('ya ingresó a la página');
+          return '<li>' + esc(x.nombre) + ': ' + q.join(', ') + '</li>';
+        }).join('') + '</ul></div>';
+      }
+      h += '<div class="lista-elim">' + L.map(function (x, i) { return '<div>' + (i + 1) + '. ' + esc(x.nombre) + ' <span class="nota mono">' + esc(x.usuario) + '</span></div>'; }).join('') + '</div>';
+      h += '<div class="acciones-form"><button type="button" class="btn sec" data-accion="cerrarModal">Cancelar</button><button type="button" class="btn btn-rojo" data-accion="confirmarEliminarEst">Sí, eliminar ' + L.length + '</button></div>';
+      abrirModal('Eliminar estudiantes', h);
+    });
+  }
+  function confirmarEliminarEst() {
+    if (!ELIM_IDS.length) { cerrarModal(); return; }
+    api('eliminarEstudiantes', { ids: ELIM_IDS, confirmado: true }, function (r) {
+      ELIM_IDS = []; S.d = r.panel; S.sel = {}; cerrarModal(); render();
+      toast(r.eliminados + ' estudiante(s) eliminado(s) del curso.');
+    });
   }
   function mostrarCredenciales(lista, omitidos, titulo) {
     CREDS = lista || [];
@@ -3858,6 +3890,12 @@
       if (!ids.length) { toast('Marque primero a los estudiantes en la lista.', 'err'); return; }
       pedirClaves(ids);
     },
+    eliminarSeleccionados: function () {
+      var ids = estudiantesVisibles().filter(function (e) { return S.sel[e.id_estudiante]; }).map(function (e) { return e.id_estudiante; });
+      if (!ids.length) { toast('Marque primero a los estudiantes en la lista (o «Seleccionar todos»).', 'err'); return; }
+      pedirEliminar(ids);
+    },
+    confirmarEliminarEst: confirmarEliminarEst,
     imprimirCreds: imprimirCreds,
     nuevoProyecto: function () { formProyecto(null); },
     nuevoProyectoIni: function () { S.vista = 'proyectos'; render(); formProyecto(null); },
