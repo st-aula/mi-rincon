@@ -1557,9 +1557,18 @@
   /* ----- v3.6: calificación rápida en galería ----- */
   var GAL = { act: '', local: {}, sel: {}, cola: [], ocupada: false, mini: {}, cargandoMini: false, fijos: {} };
   var FRASES_DEF = ['¡Excelente trabajo!', 'Muy bien, sigue así.', 'Revisa el procedimiento.', 'Falta justificar tu respuesta.', 'Trabajo incompleto.', 'Cuida el orden y la presentación.'];
-  function apiSil(accion, datos, ok, mal) {
+  function apiSil(accion, datos, ok, mal, ms) {
+    // v3.6.1: si no hay respuesta a tiempo (internet lento o cortado) se avisa y se libera la fila de guardado
+    var listo = false;
+    var reloj = setTimeout(function () {
+      if (listo) return;
+      listo = true;
+      mal('Sin respuesta: el internet está lento o se cortó. Puede que sí se haya guardado; toque la nota otra vez para confirmar.');
+    }, ms || 60000);
+    var fin = function () { if (listo) return false; listo = true; clearTimeout(reloj); return true; };
     google.script.run
       .withSuccessHandler(function (r) {
+        if (!fin()) return;
         if (!r || !r.ok) {
           if (r && r.sesion === false) { salirLocal(); return; }
           mal((r && r.mensaje) || 'Ocurrió un error.');
@@ -1567,7 +1576,7 @@
         }
         ok(r.datos);
       })
-      .withFailureHandler(function () { mal('No se pudo conectar. Revise su internet.'); })
+      .withFailureHandler(function () { if (fin()) mal('No se pudo conectar. Revise su internet.'); })
       .api(leerToken(), accion, datos || {});
   }
   function numCom(v) {
@@ -1796,18 +1805,22 @@
     var e = GAL.cola.shift();
     apiSil('calificarLote', { id_actividad: e.act, items: e.items.map(function (it) { return it.d; }) }, function (r) {
       GAL.ocupada = false;
-      if (r.detalle && S.det && r.detalle.id_proyecto === S.det.id_proyecto) S.det = r.detalle;
-      var errs = {};
-      (r.errores || []).forEach(function (x) { errs[x.i] = x.mensaje; });
-      e.items.forEach(function (it, i) { galFin(e.act, it, errs[i]); });
-      if (r.errores && r.errores.length) toast('No se guardaron ' + r.errores.length + ' nota(s): ' + r.errores[0].mensaje, 'err');
-      galDespues(e);
+      try {
+        if (r.detalle && S.det && r.detalle.id_proyecto === S.det.id_proyecto) S.det = r.detalle;
+        var errs = {};
+        (r.errores || []).forEach(function (x) { errs[x.i] = x.mensaje; });
+        e.items.forEach(function (it, i) { galFin(e.act, it, errs[i]); });
+        if (r.errores && r.errores.length) toast('No se guardaron ' + r.errores.length + ' nota(s): ' + r.errores[0].mensaje, 'err');
+        galDespues(e);
+      } catch (x) { console.error(x); galCola(); }
     }, function (msg) {
       GAL.ocupada = false;
-      e.items.forEach(function (it) { galFin(e.act, it, msg); });
-      toast('No se guardó la nota: ' + msg, 'err');
-      galDespues(e);
-    });
+      try {
+        e.items.forEach(function (it) { galFin(e.act, it, msg); });
+        toast(msg, 'err');
+        galDespues(e);
+      } catch (x) { console.error(x); galCola(); }
+    }, 60000 + e.items.length * 3000);
   }
   function galFin(act, it, err) {
     if (act !== GAL.act) return;
