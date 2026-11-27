@@ -216,6 +216,42 @@
   .rq-ev{margin-top:8px}
   .rq-ev img{display:block;max-width:100%;max-height:420px;border-radius:10px;border:1px solid #e3e5f0;margin-top:6px}
   .modal-caja.ancho{max-width:980px}
+  .g-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:12px;margin-top:12px}
+  .g-card{background:#fff;border:1px solid #e6e4f7;border-radius:16px;padding:12px;display:flex;flex-direction:column;gap:8px;min-width:0}
+  .g-card.ok{border-color:#86efac;background:#fbfffc}
+  .g-card.sel{box-shadow:0 0 0 3px #c7d2fe}
+  .g-nom{font-weight:800;margin:0;font-size:15px}
+  .g-sub{margin-top:-6px}
+  .g-trab{background:#f7f6ff;border-radius:12px;padding:8px;min-height:56px}
+  .g-txt{font-size:13px;max-height:130px;overflow:auto;white-space:pre-wrap;word-break:break-word}
+  .g-arch{display:flex;gap:8px;flex-wrap:wrap;margin-top:6px}
+  .g-mini{display:flex;flex-direction:column;align-items:center;gap:2px;width:96px;text-decoration:none;color:#1b1740;cursor:zoom-in}
+  .g-mini img{width:96px;height:96px;object-fit:cover;border-radius:10px;border:1px solid #e3e5f0;background:#fff}
+  .g-ico{width:96px;height:96px;display:flex;align-items:center;justify-content:center;font-size:34px;background:#fff;border-radius:10px;border:1px solid #e3e5f0}
+  .g-fn{font-size:11px;max-width:96px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .g-bts{display:flex;gap:5px;flex-wrap:wrap;align-items:center}
+  .g-b{border:2px solid #d9d6f5;background:#fff;color:#1b1740;border-radius:10px;padding:6px 9px;font-weight:800;font-size:14px;cursor:pointer;font-family:inherit;min-width:42px}
+  .g-b:hover{border-color:#4f46e5}
+  .g-b small{font-weight:600;opacity:.75}
+  .g-b.on{background:#4f46e5;border-color:#4f46e5;color:#fff}
+  input.g-otra{width:64px;margin:0;padding:6px 8px}
+  .g-cn{font-size:12px;font-weight:700;color:#5b5785;margin:4px 0 3px}
+  .g-det summary{cursor:pointer;font-size:13px;font-weight:700;color:#4338ca}
+  .g-det textarea{margin-top:6px}
+  .g-ind{display:flex;align-items:center;gap:8px;justify-content:space-between;font-size:13px;margin-top:4px}
+  .g-ind input{width:72px;margin:0;padding:5px 8px}
+  .g-frases{display:flex;gap:5px;flex-wrap:wrap;margin-top:6px}
+  .g-fr{border:1px solid #d9d6f5;background:#f7f6ff;border-radius:999px;padding:4px 10px;font-size:12px;cursor:pointer;font-family:inherit;color:#3730a3}
+  .g-fr-mas{background:#fff;border-style:dashed}
+  .g-st{font-size:13px;color:#64748b}
+  .g-st.bo{color:#b45309}
+  .g-st.pu{color:#166534}
+  .g-st.gu{color:#4338ca}
+  .g-st.er{color:#b91c1c;font-weight:700}
+  .g-prog{height:8px;background:#eef0f6;border-radius:999px;overflow:hidden;margin-top:8px}
+  .g-prog span{display:block;height:100%;background:#22c55e}
+  .g-lote{margin-top:10px;padding:10px;border-radius:12px;background:#eef2ff;display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+  .g-pub{margin-top:10px;padding:10px;border-radius:12px;background:#fffbeb;display:flex;gap:10px;flex-wrap:wrap;align-items:center;justify-content:space-between}
   .rv-top{display:flex;align-items:center;gap:14px;flex-wrap:wrap;padding:12px 0;border-bottom:1px solid #eef0f6;position:sticky;top:0;background:#fff;z-index:2}
   .rv-nota{display:flex;flex-direction:column;align-items:center;justify-content:center;width:84px;height:84px;border-radius:50%;background:#ecfdf5;color:#166534;flex:none}
   .rv-nota.mal{background:#fef2f2;color:#991b1b}
@@ -857,7 +893,10 @@
     var p = $('modal-cuerpo').querySelector('input:not([type=checkbox]),textarea,select');
     if (p) setTimeout(function () { p.focus(); }, 60);
   }
-  function cerrarModal() { $('modal').classList.add('oculto'); $('modal-cuerpo').innerHTML = ''; FORM = null; RUB = null; CAL = null; }
+  function cerrarModal() {
+    $('modal').classList.add('oculto'); $('modal-cuerpo').innerHTML = ''; FORM = null; RUB = null; CAL = null;
+    if (EVP) { var cm = EVP.cambio; EVP = null; if (cm) { S.resQ = null; S.cargandoQ = ''; recargar(); } }
+  }
   function confirmar(texto, ok, boton, normal) {
     CONFIRMAR = ok;
     abrirModal('Confirmar', '<p class="nota" style="font-size:15px;margin-top:14px">' + esc(texto) + '</p><div class="acciones-form">' +
@@ -952,6 +991,7 @@
     else h = vInicio();
     $('contenido').innerHTML = h;
     if (S.vista === 'estudiantes') pintarListaEst();
+    if (S.vista === 'proyecto' && S.sub === 'entregas' && S.modoEnt === 'galeria') galMinis();
     if ((S.vista === 'inicio' || !S.vista) && !S.ini && !S.cargandoIni) cargarInicio(false);
     if (S.vista === 'seguimiento' && S.cursoS && (!S.libro || S.libro.id_curso !== S.cursoS || S.libro.id_asignatura !== (S.asigS || '')) && S.cargandoLibro !== S.cursoS + '|' + (S.asigS || '')) cargarLibro();
     if (S.vista === 'motivacion' && S.cursoM && (!S.mot || S.mot.id_curso !== S.cursoM) && S.cargandoM !== S.cursoM) cargarMot();
@@ -989,15 +1029,7 @@
         '<li>Registre a sus <b>estudiantes</b> pegando la lista y entrégueles sus claves impresas.</li>' +
         '<li>Cree un <b>proyecto</b> o taller, agregue etapas y actividades, y publíquelo.</li></ol></div>';
     }
-    var rev = d.porRevisar || [];
-    h += '<div class="panel"><h3>Entregas por revisar (' + rev.length + ')</h3>';
-    if (!rev.length) h += '<p class="nota">No hay entregas pendientes de revisión.</p>';
-    else h += '<div class="lista">' + rev.slice(0, 12).map(function (r) {
-      return '<div class="actividad"><div class="act-info"><div class="fila-nombre">' + esc(r.quien) + ' — ' + esc(r.actividad) + '</div>' +
-        '<div class="nota">' + esc(r.proyecto) + ' · ' + esc(fFechaHora(r.fecha_entrega)) + (r.a_tiempo ? '' : ' · con atraso') + '</div></div>' +
-        '<button type="button" class="btn sec chico" data-accion="irRevisar" data-id="' + esc(r.id_proyecto + '|' + r.id_actividad) + '">Revisar</button></div>';
-    }).join('') + '</div>';
-    h += '</div>';
+    h += bandejaHtml(d);
     h += '<div class="panel"><h3>Próximas entregas (14 días)</h3>';
     if (!prox.length) h += '<p class="nota">No hay entregas en los próximos 14 días.</p>';
     else h += '<div class="lista">' + prox.map(function (a) {
@@ -1493,7 +1525,9 @@
       return '<option value="' + esc(x.id_actividad) + '"' + (x.id_actividad === a.id_actividad ? ' selected' : '') + '>' + esc(x.titulo) + '</option>';
     }).join('') + '</select><div class="chips" style="margin-top:10px">' + chipPlazo(a) + '<span class="chip">' + esc(a.puntaje_maximo) + ' puntos</span>' +
       (rub ? '<span class="chip morado">Rúbrica: ' + esc(rub.nombre) + '</span>' : '<span class="chip">Sin rúbrica</span>') + '</div>' +
-      '<div class="botones"><button type="button" class="btn sec chico" data-accion="pdfProyecto">Reporte PDF del proyecto</button></div>';
+      '<div class="botones"><button type="button" class="btn ' + (S.modoEnt === 'galeria' ? 'sec ' : '') + 'chico" data-accion="modoEnt" data-id="lista">☰ Lista</button>' +
+      '<button type="button" class="btn ' + (S.modoEnt === 'galeria' ? '' : 'sec ') + 'chico" data-accion="modoEnt" data-id="galeria">🖼 Galería · calificar rápido</button>' +
+      '<button type="button" class="btn sec chico" data-accion="pdfProyecto">Reporte PDF del proyecto</button></div>';
     if (enEq && !dest.length) return h + '</div>' + vacio('Primero forme los equipos en la pestaña «Equipos».');
     if (!dest.length) return h + '</div>' + vacio('Este curso no tiene estudiantes activos.');
     var nEnt = 0, nCal = 0;
@@ -1516,7 +1550,617 @@
         (ent && ent.estado === 'CALIFICADO' ? 'Ver o cambiar nota' : 'Revisar y calificar') + '</button></div>';
     });
     h += '<div class="resumen"><span><b>' + nEnt + '</b> de ' + dest.length + ' entregaron</span><span><b>' + nCal + '</b> calificado(s)</span></div></div>';
+    if (S.modoEnt === 'galeria') return h + vGaleria(galCtx());
     return h + '<div class="panel"><div class="lista">' + filas.join('') + '</div></div>';
+  }
+
+  /* ----- v3.6: calificación rápida en galería ----- */
+  var GAL = { act: '', local: {}, sel: {}, cola: [], ocupada: false, mini: {}, cargandoMini: false, fijos: {} };
+  var FRASES_DEF = ['¡Excelente trabajo!', 'Muy bien, sigue así.', 'Revisa el procedimiento.', 'Falta justificar tu respuesta.', 'Trabajo incompleto.', 'Cuida el orden y la presentación.'];
+  function apiSil(accion, datos, ok, mal) {
+    google.script.run
+      .withSuccessHandler(function (r) {
+        if (!r || !r.ok) {
+          if (r && r.sesion === false) { salirLocal(); return; }
+          mal((r && r.mensaje) || 'Ocurrió un error.');
+          return;
+        }
+        ok(r.datos);
+      })
+      .withFailureHandler(function () { mal('No se pudo conectar. Revise su internet.'); })
+      .api(leerToken(), accion, datos || {});
+  }
+  function numCom(v) {
+    v = String(v === null || v === undefined ? '' : v).trim().replace(',', '.');
+    return v === '' ? NaN : Number(v);
+  }
+  function galCtx() {
+    var p = proyectoActual();
+    var a = p ? porId(S.d.actividades, 'id_actividad', S.actSel) : null;
+    if (!p || !a || !S.det || S.det.id_proyecto !== p.id_proyecto) return null;
+    return {
+      p: p, a: a, enEq: p.modalidad === 'EQUIPO', max: Number(a.puntaje_maximo) || 10, dest: destinatarios(p),
+      rub: a.id_rubrica ? porId(S.d.rubricas, 'id_rubrica', a.id_rubrica) : null
+    };
+  }
+  function conRub(C) { return !!(C.rub && C.rub.criterios && C.rub.criterios.length); }
+  function galRapidas(max) {
+    var l = [];
+    [1, 0.9, 0.8, 0.7, 0.6, 0.5].forEach(function (f) { var v = Math.round(max * f * 100) / 100; if (l.indexOf(v) === -1) l.push(v); });
+    return l;
+  }
+  function galFrases() {
+    try {
+      var x = JSON.parse(localStorage.getItem('mr_frases') || 'null');
+      if (Array.isArray(x) && x.length) return x.slice(0, 12).map(String);
+    } catch (e) { /* sin almacenamiento */ }
+    return FRASES_DEF.slice();
+  }
+  function galEstado(C, dd) {
+    var ent = entregaDe(C.a.id_actividad, dd.id, C.enEq);
+    var cals = ent ? S.det.calificaciones.filter(function (c) { return c.id_entrega === ent.id_entrega; }) : [];
+    var tot = cals.filter(function (c) { return c.id_criterio === 'TOTAL'; });
+    var md = moda(tot.map(function (c) { return c.puntaje; }));
+    var crit = {};
+    cals.forEach(function (c) { if (c.id_criterio !== 'TOTAL') crit[c.id_criterio] = c.puntaje; });
+    var ind = {};
+    if (C.enEq) tot.forEach(function (c) { if (String(c.puntaje) !== String(md)) ind[c.id_estudiante] = c.puntaje; });
+    var com = ent ? S.det.comentarios.filter(function (c) { return c.id_entrega === ent.id_entrega && c.tipo_autor === 'DOCENTE'; })[0] : null;
+    var L = GAL.local[dd.id] || {};
+    return {
+      ent: ent, calif: !!(ent && ent.estado === 'CALIFICADO' && tot.length), nota: tot.length ? md : '',
+      crit: Object.assign({}, crit, L.crit || {}), ind: L.ind ? L.ind : ind,
+      com: L.com !== undefined ? L.com : (com ? com.texto : ''), comTocado: L.com !== undefined,
+      pub: tot.length ? tot.some(function (c) { return c.publicada; }) : false, st: L.st || '', err: L.err || ''
+    };
+  }
+  function galLista(C) {
+    var f = S.galFiltro || 'ent';
+    return C.dest.filter(function (dd) {
+      if (GAL.fijos[dd.id]) return true;   // lo que ya se mostró no desaparece al calificarlo
+      var ent = entregaDe(C.a.id_actividad, dd.id, C.enEq), e = ent ? ent.estado : '';
+      if (f === 'pend') return e === 'ENTREGADO';
+      if (f === 'ent') return e === 'ENTREGADO' || e === 'CALIFICADO';
+      return true;
+    });
+  }
+  function vGaleria(C) {
+    if (!C) return '<div class="vacio">Cargando...</div>';
+    if (GAL.act !== C.a.id_actividad) { GAL.act = C.a.id_actividad; GAL.local = {}; GAL.sel = {}; GAL.fijos = {}; }
+    var lista = galLista(C);
+    lista.forEach(function (dd) { GAL.fijos[dd.id] = true; });
+    var h = '<div class="panel" id="g-barra">' + galBarraHtml(C, lista) + '</div>';
+    if (!lista.length) return h + vacio((S.galFiltro || 'ent') === 'pend' ? '¡Al día! No hay entregas por calificar en esta actividad.' : 'No hay entregas con este filtro. Pruebe con «Todos».');
+    return h + '<div class="g-grid">' + lista.map(function (dd) { return galCard(C, dd); }).join('') + '</div>';
+  }
+  function galBarraHtml(C, lista) {
+    var f = S.galFiltro || 'ent', nCal = 0, nSel = 0;
+    lista.forEach(function (dd) {
+      var ent = entregaDe(C.a.id_actividad, dd.id, C.enEq);
+      if (ent && ent.estado === 'CALIFICADO') nCal++;
+      if (GAL.sel[dd.id]) nSel++;
+    });
+    var bor = {};
+    S.det.calificaciones.forEach(function (c) { if (c.id_actividad === C.a.id_actividad && c.id_criterio === 'TOTAL' && !c.publicada) bor[c.id_entrega] = true; });
+    var nBor = Object.keys(bor).length;
+    var fb = function (id, t) { return '<button type="button" class="btn ' + (f === id ? '' : 'sec ') + 'chico" data-accion="galFiltro" data-id="' + id + '">' + t + '</button>'; };
+    var h = '<div class="fila-sup" style="flex-wrap:wrap;gap:8px"><div class="botones" style="margin:0">' + fb('pend', 'Por calificar') + fb('ent', 'Entregaron') + fb('todos', 'Todos') + '</div>' +
+      '<div class="botones" style="margin:0"><button type="button" class="btn sec chico" data-accion="gSelTodos">' + (nSel && nSel === lista.length ? 'Quitar marcas' : 'Marcar todos') + '</button></div></div>';
+    h += '<div class="nota" style="margin-top:8px"><b>' + nCal + '</b> de ' + lista.length + ' calificado(s) en esta vista · la nota se guarda sola al tocarla · toque una foto o archivo para verlo en grande</div>' +
+      '<div class="g-prog"><span style="width:' + (lista.length ? Math.round(nCal / lista.length * 100) : 0) + '%"></span></div>';
+    if (nBor) {
+      h += '<div class="g-pub"><span class="nota" style="margin:0">📝 <b>' + nBor + '</b> nota(s) en borrador: los estudiantes todavía no las ven.</span>' +
+        '<button type="button" class="btn chico" data-accion="gPublicar">Publicar ' + nBor + ' nota(s)</button></div>';
+    }
+    if (nSel) {
+      h += '<div class="g-lote"><b>' + nSel + ' marcado(s):</b> ';
+      if (conRub(C)) {
+        h += '<span class="nota" style="margin:0">mismo nivel en todos los criterios</span>' + C.rub.criterios[0].niveles.map(function (n, k) {
+          return '<button type="button" class="g-b" data-accion="gLoteNivel" data-id="' + k + '">' + esc(n.nivel) + '</button>';
+        }).join('');
+      } else {
+        h += galRapidas(C.max).map(function (v) { return '<button type="button" class="g-b" data-accion="gLoteNota" data-id="' + v + '">' + fmtPts(v) + '</button>'; }).join('') +
+          '<input type="text" inputmode="decimal" class="g-otra" id="g-lote-otra" placeholder="otra"><button type="button" class="btn chico" data-accion="gLoteOtra">Aplicar</button>';
+      }
+      h += '</div>';
+    }
+    return h;
+  }
+  function galCard(C, dd) {
+    var est = galEstado(C, dd), ent = est.ent, id = dd.id;
+    var arch = ent ? S.det.archivos.filter(function (x) { return x.id_entrega === ent.id_entrega; }) : [];
+    var h = '<div class="g-card' + (est.calif ? ' ok' : '') + (GAL.sel[id] ? ' sel' : '') + '" id="gc-' + esc(id) + '">' +
+      '<label class="check g-nom"><input type="checkbox" data-gsel="' + esc(id) + '"' + (GAL.sel[id] ? ' checked' : '') + '> ' + esc(dd.nombre) + '</label>';
+    if (dd.sub) h += '<div class="nota g-sub">' + esc(dd.sub) + '</div>';
+    h += '<div class="chips">' + chipEntrega(ent, C.a) + (ent && ent.fecha_entrega ? '<span class="chip">' + esc(fFechaHora(ent.fecha_entrega)) + '</span>' : '') + '</div>';
+    h += '<div class="g-trab">';
+    if (ent && ent.contenido) h += '<div class="g-txt">' + enlazar(esc(ent.contenido)) + '</div>';
+    if (arch.length) {
+      h += '<div class="g-arch">' + arch.map(function (f) {
+        var m = GAL.mini[f.id_archivo];
+        return '<a href="#" class="g-mini" data-accion="verArch" data-id="' + esc(f.id_archivo) + '" title="Ver ' + esc(f.nombre_archivo) + '">' +
+          (m && m.src ? '<img src="' + m.src + '" alt="">' : '<span class="g-ico">📄</span>') + '<span class="g-fn">' + esc(f.nombre_archivo) + '</span></a>';
+      }).join('') + '</div>';
+    }
+    if (!ent || (!ent.contenido && !arch.length)) h += '<div class="nota">' + (ent ? 'Sin texto ni archivos.' : 'No ha entregado.') + '</div>';
+    h += '</div>';
+    if (conRub(C)) {
+      h += C.rub.criterios.map(function (c) {
+        var v = est.crit[c.id_criterio];
+        return '<div><div class="g-cn">' + esc(c.criterio) + ' <span style="font-weight:600">(máx. ' + esc(fmtPts(c.puntaje_maximo)) + ')</span></div><div class="g-bts">' + c.niveles.map(function (n) {
+          var on = v !== undefined && v !== '' && Math.abs(Number(v) - Number(n.puntaje)) < 0.001;
+          return '<button type="button" class="g-b' + (on ? ' on' : '') + '" data-accion="gNivel" data-id="' + esc(id + '|' + c.id_criterio + '|' + n.puntaje) + '" title="' + esc(n.nivel + (n.descripcion ? ': ' + n.descripcion : '')) + '">' +
+            esc(n.nivel) + ' <small>' + esc(fmtPts(n.puntaje)) + '</small></button>';
+        }).join('') + '</div></div>';
+      }).join('');
+    } else {
+      var rap = galRapidas(C.max);
+      var otra = est.nota !== '' && rap.every(function (v) { return Math.abs(Number(est.nota) - v) > 0.001; });
+      h += '<div class="g-bts">' + rap.map(function (v) {
+        var on = est.nota !== '' && Math.abs(Number(est.nota) - v) < 0.001;
+        return '<button type="button" class="g-b' + (on ? ' on' : '') + '" data-accion="gNota" data-id="' + esc(id + '|' + v) + '">' + fmtPts(v) + '</button>';
+      }).join('') + '<input type="text" inputmode="decimal" class="g-otra" data-gotra="' + esc(id) + '" placeholder="otra" title="Otra nota (0 a ' + C.max + '). Puede usar coma: 8,5" value="' + (otra ? esc(fmtPts(est.nota)) : '') + '"></div>';
+    }
+    if (C.enEq) {
+      var hayInd = Object.keys(est.ind).some(function (k) { return String(est.ind[k]).trim() !== ''; });
+      h += '<details class="g-det"' + (hayInd ? ' open' : '') + '><summary>👥 Nota individual (opcional)</summary><div class="nota">Vacío = la misma nota del equipo.</div>' + dd.miembros.map(function (m) {
+        var v = est.ind[m];
+        return '<div class="g-ind"><span>' + esc(nombreEstDet(m)) + '</span><input type="text" inputmode="decimal" data-gind="' + esc(id + '|' + m) + '" placeholder="Igual" value="' + (v !== undefined && String(v).trim() !== '' ? esc(isNaN(numCom(v)) ? v : fmtPts(numCom(v))) : '') + '"></div>';
+      }).join('') + '</details>';
+    }
+    h += '<details class="g-det"' + (est.com ? ' open' : '') + '><summary>💬 Retroalimentación' + (est.com ? ' ✓' : '') + '</summary>' +
+      '<textarea rows="3" data-gcom="' + esc(id) + '" placeholder="Opcional. Se guarda al salir del cuadro.">' + esc(est.com) + '</textarea><div class="g-frases" data-dest="' + esc(id) + '">' + frasesHtml(id) + '</div></details>';
+    h += '<div class="g-est">' + galEstHtml(C, est) + '</div></div>';
+    return h;
+  }
+  function frasesHtml(id) {
+    return galFrases().map(function (f, i) {
+      return '<button type="button" class="g-fr" data-accion="gFrase" data-id="' + esc(id + '|' + i) + '">' + esc(f) + '</button>';
+    }).join('') + '<button type="button" class="g-fr g-fr-mas" data-accion="gGuardaFrase" data-id="' + esc(id) + '" title="Guardar lo escrito como frase frecuente">＋ Guardar como frase</button>';
+  }
+  function galEstHtml(C, est) {
+    if (est.st === 'guardando') return '<span class="g-st gu">⏳ Guardando…</span>';
+    if (est.st === 'error') return '<span class="g-st er">⚠ No se guardó: ' + esc(est.err) + ' Toque la nota otra vez.</span>';
+    if (conRub(C)) {
+      var falt = C.rub.criterios.filter(function (c) { return est.crit[c.id_criterio] === undefined || est.crit[c.id_criterio] === ''; }).length;
+      if (falt && falt < C.rub.criterios.length) return '<span class="g-st bo">Falta elegir ' + falt + ' criterio(s)</span>';
+    }
+    if (est.nota === '') return '<span class="g-st">Sin calificar</span>';
+    return '<span class="g-st ' + (est.pub ? 'pu' : 'bo') + '">✓ Nota: <b>' + esc(fmtPts(est.nota)) + '</b> de ' + C.max + ' · ' + (est.pub ? 'publicada' : 'borrador (aún no la ven)') + '</span>';
+  }
+  function galPintar(dest) {
+    if (GAL.abajo) { setTimeout(function () { galPintar(dest); }, 300); return; }
+    var el = $('gc-' + dest), C = galCtx();
+    if (!el || !C) return;
+    var dd = porId(C.dest, 'id', dest);
+    if (!dd) return;
+    var act = document.activeElement;
+    if (act && el.contains(act) && (act.tagName === 'TEXTAREA' || act.tagName === 'INPUT')) {
+      var s = el.querySelector('.g-est');
+      if (s) s.innerHTML = galEstHtml(C, galEstado(C, dd));
+      return;
+    }
+    var tmp = document.createElement('div');
+    tmp.innerHTML = galCard(C, dd);
+    el.parentNode.replaceChild(tmp.firstChild, el);
+  }
+  function galBarra() {
+    var b = $('g-barra'), C = galCtx();
+    if (b && C) b.innerHTML = galBarraHtml(C, galLista(C));
+  }
+  function galPayload(C, dd, est, cambio) {
+    var d = { id_actividad: C.a.id_actividad, publicar: est.pub, individuales: {} };
+    if (C.enEq) d.id_equipo = dd.id; else d.id_estudiante = dd.id;
+    if (conRub(C)) {
+      var crit = Object.assign({}, est.crit, (cambio && cambio.crit) || {});
+      if (C.rub.criterios.some(function (c) { return crit[c.id_criterio] === undefined || crit[c.id_criterio] === ''; })) return null;
+      d.criterios = {};
+      C.rub.criterios.forEach(function (c) { d.criterios[c.id_criterio] = crit[c.id_criterio]; });
+    } else {
+      var n = cambio && cambio.nota !== undefined ? cambio.nota : est.nota;
+      if (n === '' || n === null || isNaN(numCom(n))) return null;
+      d.nota = numCom(n);
+    }
+    if (C.enEq) dd.miembros.forEach(function (m) {
+      var v = est.ind[m];
+      if (v !== undefined && String(v).trim() !== '' && !isNaN(numCom(v))) d.individuales[m] = numCom(v);
+    });
+    if (est.comTocado) d.comentario = est.com;
+    return d;
+  }
+  function galGrabar(dest, cambio) {
+    var C = galCtx();
+    if (!C) return;
+    var dd = porId(C.dest, 'id', dest);
+    if (!dd) return;
+    var d = galPayload(C, dd, galEstado(C, dd), cambio);
+    if (!d) { galPintar(dest); return; }
+    galEncolar([{ dest: dest, d: d }], C.a.id_actividad);
+  }
+  function galEncolar(items, act) {
+    var ds = {};
+    items.forEach(function (it) {
+      ds[it.dest] = true;
+      var L = GAL.local[it.dest] = GAL.local[it.dest] || {};
+      L.st = 'guardando'; L.err = '';
+    });
+    GAL.cola.forEach(function (e) { e.items = e.items.filter(function (it) { return !ds[it.dest]; }); });
+    GAL.cola = GAL.cola.filter(function (e) { return e.items.length; });
+    for (var i = 0; i < items.length; i += 40) GAL.cola.push({ act: act, items: items.slice(i, i + 40) });
+    items.forEach(function (it) { galPintar(it.dest); });
+    galCola();
+  }
+  function galCola() {
+    if (GAL.ocupada || !GAL.cola.length) return;
+    GAL.ocupada = true;
+    var e = GAL.cola.shift();
+    apiSil('calificarLote', { id_actividad: e.act, items: e.items.map(function (it) { return it.d; }) }, function (r) {
+      GAL.ocupada = false;
+      if (r.detalle && S.det && r.detalle.id_proyecto === S.det.id_proyecto) S.det = r.detalle;
+      var errs = {};
+      (r.errores || []).forEach(function (x) { errs[x.i] = x.mensaje; });
+      e.items.forEach(function (it, i) { galFin(e.act, it, errs[i]); });
+      if (r.errores && r.errores.length) toast('No se guardaron ' + r.errores.length + ' nota(s): ' + r.errores[0].mensaje, 'err');
+      galDespues(e);
+    }, function (msg) {
+      GAL.ocupada = false;
+      e.items.forEach(function (it) { galFin(e.act, it, msg); });
+      toast('No se guardó la nota: ' + msg, 'err');
+      galDespues(e);
+    });
+  }
+  function galFin(act, it, err) {
+    if (act !== GAL.act) return;
+    var pend = GAL.cola.some(function (e) { return e.items.some(function (x) { return x.dest === it.dest; }); });
+    if (pend) return;
+    if (err) { var L = GAL.local[it.dest] = GAL.local[it.dest] || {}; L.st = 'error'; L.err = err; return; }
+    delete GAL.local[it.dest];
+  }
+  function galDespues(e) {
+    if (S.d && S.d.porRevisar && S.det) {
+      S.d.porRevisar = S.d.porRevisar.filter(function (r) {
+        if (r.id_actividad !== e.act) return true;
+        var en = porId(S.det.entregas, 'id_entrega', r.id_entrega);
+        return !en || en.estado === 'ENTREGADO';
+      });
+    }
+    if (e.act === GAL.act && $('g-barra')) { e.items.forEach(function (it) { galPintar(it.dest); }); galBarra(); galMinis(); }
+    galCola();
+  }
+  function galMinis() {
+    if (GAL.cargandoMini || !$('g-barra')) return;
+    var vistos = {}, faltan = [];
+    [].slice.call(document.querySelectorAll('.g-mini')).forEach(function (el) {
+      var id = el.getAttribute('data-id');
+      if (id && !GAL.mini[id] && !vistos[id]) { vistos[id] = true; faltan.push(id); }
+    });
+    if (!faltan.length) return;
+    var lote = faltan.slice(0, 6);
+    GAL.cargandoMini = true;
+    lote.forEach(function (id) { GAL.mini[id] = { pend: true }; });
+    apiSil('miniaturasArch', { ids: lote }, function (r) {
+      GAL.cargandoMini = false;
+      lote.forEach(function (id) {
+        var m = (r.mini || {})[id];
+        GAL.mini[id] = m && m.datos ? { src: 'data:' + m.mime + ';base64,' + m.datos } : { no: true };
+        if (GAL.mini[id].src) [].slice.call(document.querySelectorAll('.g-mini')).forEach(function (el) {
+          if (el.getAttribute('data-id') !== id) return;
+          var ic = el.querySelector('.g-ico');
+          if (ic) { var im = document.createElement('img'); im.src = GAL.mini[id].src; im.alt = ''; ic.parentNode.replaceChild(im, ic); }
+        });
+      });
+      galMinis();
+    }, function () {
+      GAL.cargandoMini = false;
+      lote.forEach(function (id) { GAL.mini[id] = { no: true }; });
+    });
+  }
+  function galCampos(dest) {
+    var el = $('gc-' + dest), L = GAL.local[dest] = GAL.local[dest] || {};
+    if (!el) return L;
+    var ta = el.querySelector('[data-gcom]');
+    if (ta) {
+      var C = galCtx(), dd = C ? porId(C.dest, 'id', dest) : null;
+      var antes = dd ? galEstado(C, dd).com : '';
+      if (L.com !== undefined || ta.value !== antes) L.com = ta.value;
+    }
+    return L;
+  }
+  function galLote(fn) {
+    var C = galCtx();
+    if (!C) return;
+    var lista = galLista(C).filter(function (dd) { return GAL.sel[dd.id]; });
+    if (!lista.length) { toast('Marque primero a quiénes quiere calificar.', 'err'); return; }
+    var items = [], ya = 0, mal = 0;
+    lista.forEach(function (dd) {
+      var est = galEstado(C, dd), d = galPayload(C, dd, est, fn(C, dd));
+      if (!d) { mal++; return; }
+      if (est.nota !== '') ya++;
+      items.push({ dest: dd.id, d: d });
+    });
+    if (!items.length) { toast('No se pudo armar ninguna nota.', 'err'); return; }
+    var ir = function () {
+      GAL.sel = {};
+      galEncolar(items, C.a.id_actividad);
+      render();
+      toast('Guardando ' + items.length + ' nota(s)…');
+    };
+    if (ya) confirmar(ya + ' de los ' + items.length + ' marcados ya tenían nota. ¿Reemplazarla por la nueva?', ir, 'Sí, reemplazar', true);
+    else ir();
+  }
+  function galCambioCampo(t) {
+    var g = t.getAttribute('data-gsel');
+    if (g !== null) {
+      GAL.sel[g] = t.checked;
+      var el = $('gc-' + g);
+      if (el) el.classList.toggle('sel', t.checked);
+      galBarra();
+      return true;
+    }
+    g = t.getAttribute('data-gotra');
+    if (g !== null) {
+      var C = galCtx();
+      if (!C) return true;
+      if (String(t.value).trim() === '') return true;
+      var v = numCom(t.value);
+      if (isNaN(v) || v < 0 || v > C.max) { toast('Escriba una nota entre 0 y ' + C.max + '. Puede usar coma: 8,5', 'err'); return true; }
+      galCampos(g);
+      galGrabar(g, { nota: Math.round(v * 100) / 100 });
+      return true;
+    }
+    g = t.getAttribute('data-gind');
+    if (g !== null) {
+      var x = g.split('|'), C2 = galCtx();
+      if (!C2) return true;
+      if (String(t.value).trim() !== '') {
+        var vi = numCom(t.value);
+        if (isNaN(vi) || vi < 0 || vi > C2.max) { toast('La nota individual debe estar entre 0 y ' + C2.max + '.', 'err'); return true; }
+      }
+      var dd = porId(C2.dest, 'id', x[0]);
+      if (!dd) return true;
+      var est = galEstado(C2, dd), ind = Object.assign({}, est.ind);
+      ind[x[1]] = t.value;
+      var L = galCampos(x[0]);
+      L.ind = ind;
+      if (est.nota !== '') galGrabar(x[0]);
+      return true;
+    }
+    g = t.getAttribute('data-gcom');
+    if (g !== null) {
+      var L2 = GAL.local[g] = GAL.local[g] || {};
+      L2.com = t.value;
+      var C3 = galCtx(), dd3 = C3 ? porId(C3.dest, 'id', g) : null;
+      if (dd3 && galEstado(C3, dd3).nota !== '') galGrabar(g);
+      else galPintar(g);
+      return true;
+    }
+    return false;
+  }
+  var ACC_GAL = {
+    modoEnt: function (id) { S.modoEnt = id === 'galeria' ? 'galeria' : 'lista'; render(); },
+    galFiltro: function (id) { S.galFiltro = id; GAL.fijos = {}; GAL.sel = {}; render(); },
+    gSelTodos: function () {
+      var C = galCtx();
+      if (!C) return;
+      var l = galLista(C), todos = l.length && l.every(function (dd) { return GAL.sel[dd.id]; });
+      GAL.sel = {};
+      if (!todos) l.forEach(function (dd) { GAL.sel[dd.id] = true; });
+      render();
+    },
+    gNota: function (id) {
+      var i = id.lastIndexOf('|'), dest = id.slice(0, i);
+      galCampos(dest);
+      galGrabar(dest, { nota: Number(id.slice(i + 1)) });
+    },
+    gNivel: function (id) {
+      var x = id.split('|');
+      var L = galCampos(x[0]);
+      L.crit = Object.assign({}, L.crit || {});
+      L.crit[x[1]] = x[2];
+      galGrabar(x[0]);
+    },
+    gFrase: function (id) {
+      var i = id.lastIndexOf('|'), dest = id.slice(0, i), fr = galFrases()[Number(id.slice(i + 1))];
+      var el = $('gc-' + dest), ta = el ? el.querySelector('[data-gcom]') : null;
+      if (!ta || !fr) return;
+      ta.value = (ta.value.trim() ? ta.value.trim() + ' ' : '') + fr;
+      galCambioCampo(ta);
+    },
+    gGuardaFrase: function (dest) {
+      var el = $('gc-' + dest), ta = el ? el.querySelector('[data-gcom]') : null;
+      var v = ta ? ta.value.trim() : '';
+      if (!v) { toast('Escriba primero la frase en el cuadro de retroalimentación.', 'err'); return; }
+      if (v.length > 140) { toast('La frase es muy larga (máximo 140 letras).', 'err'); return; }
+      var l = galFrases().filter(function (f) { return f !== v; });
+      l.unshift(v);
+      try { localStorage.setItem('mr_frases', JSON.stringify(l.slice(0, 12))); } catch (e) { toast('Este navegador no permite guardar frases.', 'err'); return; }
+      galCambioCampo(ta);
+      [].slice.call(document.querySelectorAll('.g-frases')).forEach(function (el) { el.innerHTML = frasesHtml(el.getAttribute('data-dest')); });
+      toast('Frase guardada. Aparece en todas las tarjetas.');
+    },
+    gLoteNota: function (id) { galLote(function () { return { nota: Number(id) }; }); },
+    gLoteOtra: function () {
+      var C = galCtx(), inp = $('g-lote-otra');
+      if (!C || !inp) return;
+      var v = numCom(inp.value);
+      if (isNaN(v) || v < 0 || v > C.max) { toast('Escriba una nota entre 0 y ' + C.max + '.', 'err'); return; }
+      galLote(function () { return { nota: Math.round(v * 100) / 100 }; });
+    },
+    gLoteNivel: function (id) {
+      var k = Number(id);
+      galLote(function (C) {
+        var crit = {};
+        C.rub.criterios.forEach(function (c) {
+          var n = c.niveles[Math.min(k, c.niveles.length - 1)];
+          if (n) crit[c.id_criterio] = n.puntaje;
+        });
+        return { crit: crit };
+      });
+    },
+    gPublicar: function () {
+      if (GAL.ocupada || GAL.cola.length) { toast('Espere unos segundos: todavía se están guardando notas.', 'err'); return; }
+      var C = galCtx();
+      if (!C) return;
+      confirmar('¿Publicar las notas en borrador de «' + C.a.titulo + '»? Desde ahora los estudiantes las verán.', function () {
+        api('publicarNotasAct', { id_actividad: C.a.id_actividad }, function (r) {
+          S.det = r.detalle; render(); toast(r.n + ' nota(s) publicada(s).');
+        });
+      }, 'Publicar', true);
+    },
+    irGaleria: function (id) {
+      var x = id.split('|');
+      S.vista = 'proyecto'; S.proyecto = x[0]; S.sub = 'entregas'; S.actSel = x[1]; S.modoEnt = 'galeria'; S.galFiltro = 'pend'; S.det = null;
+      GAL.act = ''; GAL.fijos = {};
+      render(); window.scrollTo(0, 0);
+      cargarDetalle();
+    },
+    irEvQ: function (id) {
+      S.cuest = id; S.vista = 'cuest'; S.subQ = 'resultados'; S.resQ = null;
+      render(); window.scrollTo(0, 0);
+      abrirEvPreg('');
+    },
+    evPreg: function () { abrirEvPreg(''); },
+    evpPts: function (id, el) { evpPuntos(id, Number(el.getAttribute('data-valor'))); },
+    guardarCalSig: function (id) { guardarCal(id); }
+  };
+
+  /* ----- v3.6: Inicio · bandeja «Por calificar» ----- */
+  function bandejaHtml(d) {
+    var rev = d.porRevisar || [], grupos = {}, orden = [];
+    rev.forEach(function (r) {
+      var k = r.id_proyecto + '|' + r.id_actividad;
+      if (!grupos[k]) { grupos[k] = { n: 0, atraso: 0, r: r }; orden.push(k); }
+      grupos[k].n++;
+      if (!r.a_tiempo) grupos[k].atraso++;
+    });
+    var qs = (d.cuestionarios || []).filter(function (c) { return Number(c.ev_pend) > 0; });
+    var total = rev.length + qs.reduce(function (s, c) { return s + Number(c.ev_pend); }, 0);
+    var h = '<div class="panel"><h3>Por calificar (' + total + ')</h3>';
+    if (!orden.length && !qs.length) return h + '<p class="nota">¡Al día! No tiene entregas ni evidencias pendientes de calificar.</p></div>';
+    h += '<p class="nota" style="margin-top:-4px">Toque «Calificar» para revisar todas las entregas de esa actividad en una sola pantalla.</p><div class="lista">';
+    h += orden.map(function (k) {
+      var g = grupos[k], p = porId(d.proyectos, 'id_proyecto', g.r.id_proyecto), c = p ? porId(d.cursos, 'id_curso', p.id_curso) : null;
+      return '<div class="actividad"><div class="act-info"><div class="fila-nombre">' + esc(g.r.actividad) + '</div>' +
+        '<div class="nota">' + esc((c ? nombreCurso(c) + ' · ' : '') + g.r.proyecto) + '</div><div class="chips" style="margin-top:4px">' +
+        '<span class="chip verde">' + g.n + ' por calificar</span>' + (p && p.modalidad === 'EQUIPO' ? '<span class="chip">Grupal</span>' : '') +
+        (g.atraso ? '<span class="chip rojo">' + g.atraso + ' con atraso</span>' : '') + '</div></div>' +
+        '<button type="button" class="btn chico" data-accion="irGaleria" data-id="' + esc(k) + '">Calificar</button></div>';
+    }).join('');
+    h += qs.map(function (q) {
+      var c = porId(d.cursos, 'id_curso', q.id_curso);
+      return '<div class="actividad"><div class="act-info"><div class="fila-nombre">📝 ' + esc(q.titulo) + '</div>' +
+        '<div class="nota">' + esc((c ? nombreCurso(c) + ' · ' : '') + 'Cuestionario') + '</div><div class="chips" style="margin-top:4px">' +
+        '<span class="chip amarillo">' + q.ev_pend + ' estudiante(s) con fotos por revisar</span></div></div>' +
+        '<button type="button" class="btn chico" data-accion="irEvQ" data-id="' + esc(q.id_cuestionario) + '">Revisar</button></div>';
+    }).join('');
+    return h + '</div></div>';
+  }
+
+  /* ----- v3.6: cuestionarios · una pregunta con evidencia para todo el curso ----- */
+  var EVP = null;
+  function pregsEv(idQ) {
+    var c = porId(S.d.cuestionarios || [], 'id_cuestionario', idQ);
+    return c ? c.preguntas.filter(function (q) { return q.evidencia; }) : [];
+  }
+  function abrirEvPreg(idP) {
+    var L = pregsEv(S.cuest);
+    if (!L.length) { toast('Este cuestionario no tiene preguntas con foto.', 'err'); return; }
+    if (!idP) { var e = L.filter(function (q) { return q.tipo === 'EVIDENCIA'; })[0] || L[0]; idP = e.id_pregunta; }
+    var cambio = !!(EVP && EVP.cambio);
+    api('evidenciasPregunta', { id_cuestionario: S.cuest, id_pregunta: idP }, function (r) {
+      EVP = r; EVP.cambio = cambio;
+      pintarEvP();
+    });
+  }
+  function evpGanados(r, f) {
+    if (f.manual !== null && f.manual !== undefined) return Number(f.manual);
+    if (r.tipo === 'EVIDENCIA') return null;
+    return f.anulada ? 0 : (f.acierto ? r.puntaje : 0);
+  }
+  function evpCard(r, f) {
+    var clave = f.id_intento + '|' + r.id_pregunta, c = EVC[clave], g = evpGanados(r, f);
+    var pend = r.tipo === 'EVIDENCIA' && (f.manual === null || f.manual === undefined);
+    var foto = f.tiene_ev ? '<div class="rv-foto" id="evp-' + esc(f.id_intento) + '">' + (c ? htmlEv(c, clave) : '<span class="nota">Cargando foto...</span>') + '</div>'
+      : '<div class="rv-foto vacia"><span>Sin foto</span></div>';
+    var pills = opcionesPts(r.puntaje).map(function (v) {
+      return '<button type="button" class="pill' + (g !== null && Math.abs(v - g) < 0.001 ? ' on' : '') + '" data-accion="evpPts" data-id="' + esc(f.id_intento) + '" data-valor="' + v + '">' + fmtPts(v) + '</button>';
+    }).join('');
+    return '<div class="rv-card" id="evpc-' + esc(f.id_intento) + '"><div>' + foto + '</div><div class="rv-info"><div class="rv-preg">' + esc(f.nombre) + '</div>' +
+      (r.tipo !== 'EVIDENCIA' ? '<div class="nota" style="margin-top:4px">Respondió: <b>' + escM(f.respuesta) + '</b> ' + (f.acierto ? '✓' : '✗') + '</div>' : '') +
+      '<div class="rv-resp ' + (f.guardando ? 'pend' : (pend ? 'pend' : 'ok')) + '"><span>' + (f.guardando ? '⏳' : (pend ? '⏳' : '✓')) + '</span><div>' +
+      (f.guardando ? 'Guardando…' : (pend ? '<b>Por revisar:</b> mire la foto y toque los puntos' : (f.manual !== null && f.manual !== undefined ? 'Revisada por usted' : 'Automática según la respuesta'))) + '</div></div>' +
+      '<div class="rv-lab">Puntos (de ' + fmtPts(r.puntaje) + ')</div><div class="pills">' + pills + '</div></div></div>';
+  }
+  function pintarEvP() {
+    var r = EVP;
+    if (!r) return;
+    var c = porId(S.d.cuestionarios || [], 'id_cuestionario', r.id_cuestionario);
+    var todas = c ? c.preguntas : [], L = pregsEv(r.id_cuestionario);
+    var num = function (id) { for (var i = 0; i < todas.length; i++) { if (todas[i].id_pregunta === id) return i + 1; } return ''; };
+    var pend = r.filas.filter(function (f) { return r.tipo === 'EVIDENCIA' && (f.manual === null || f.manual === undefined); }).length;
+    var h = '<div class="rv-top"><div style="flex:1;min-width:0"><label style="margin-top:0" for="evp-sel">Pregunta con foto</label><select id="evp-sel" data-cambio="evpSel">' + L.map(function (q) {
+      var t = String(q.enunciado);
+      return '<option value="' + esc(q.id_pregunta) + '"' + (q.id_pregunta === r.id_pregunta ? ' selected' : '') + '>Pregunta ' + num(q.id_pregunta) + ': ' + esc(t.length > 80 ? t.slice(0, 80) + '…' : t) + '</option>';
+    }).join('') + '</select><div class="nota" style="margin-top:6px">' + r.filas.length + ' estudiante(s) respondieron · ' +
+      (r.tipo === 'EVIDENCIA' ? '<b>' + pend + '</b> por revisar' : 'se califica sola; puede cambiar los puntos') + ' · se guarda al tocar los puntos</div></div></div>';
+    h += '<div class="rv-preg" style="margin-top:12px">' + escM(r.enunciado) + '</div>';
+    if (!r.filas.length) h += '<p class="nota">Todavía nadie ha terminado este cuestionario.</p>';
+    h += r.filas.map(function (f) { return evpCard(r, f); }).join('');
+    h += '<div class="acciones-form"><button type="button" class="btn" data-accion="cerrarModal">Listo</button></div>';
+    abrirModal('Revisar fotos por pregunta', h);
+    document.querySelector('.modal-caja').classList.add('ancho');
+    cargarEvP();
+  }
+  function evpRepintar(f) {
+    var el = $('evpc-' + f.id_intento);
+    if (!el || !EVP) return;
+    var tmp = document.createElement('div');
+    tmp.innerHTML = evpCard(EVP, f);
+    el.parentNode.replaceChild(tmp.firstChild, el);
+  }
+  function cargarEvP() {
+    var r = EVP;
+    if (!r) return;
+    var pend = r.filas.filter(function (f) { return f.tiene_ev && !EVC[f.id_intento + '|' + r.id_pregunta]; });
+    var sig = function () {
+      if (!pend.length || EVP !== r) return;
+      var f = pend.shift(), clave = f.id_intento + '|' + r.id_pregunta;
+      if (!$('evp-' + f.id_intento)) { sig(); return; }
+      apiSil('verEvidencia', { id_intento: f.id_intento, id_pregunta: r.id_pregunta }, function (x) {
+        EVC[clave] = { url: x.url, mime: x.mime || '', src: x.datos ? 'data:' + x.mime + ';base64,' + x.datos : '' };
+        var el = $('evp-' + f.id_intento);
+        if (el && EVP === r) el.innerHTML = htmlEv(EVC[clave], clave);
+        sig();
+      }, function (m) {
+        EVC[clave] = { error: m };
+        var el = $('evp-' + f.id_intento);
+        if (el && EVP === r) el.innerHTML = htmlEv(EVC[clave], clave);
+        sig();
+      });
+    };
+    sig();
+  }
+  function evpPuntos(id, v) {
+    var r = EVP;
+    if (!r) return;
+    var f = r.filas.filter(function (x) { return x.id_intento === id; })[0];
+    if (!f) return;
+    var auto = f.anulada ? 0 : (f.acierto ? r.puntaje : 0);
+    var puntos = (r.tipo !== 'EVIDENCIA' && !f.anulada && Math.abs(v - auto) < 0.001) ? '' : v;
+    if (f.guardando) { f.prox = puntos; return; }
+    var antes = f.manual;
+    f.manual = puntos === '' ? null : puntos;
+    f.guardando = true;
+    evpRepintar(f);
+    apiSil('calificarManualQ', { id_intento: id, id_pregunta: r.id_pregunta, puntos: puntos }, function () {
+      f.guardando = false; r.cambio = true;
+      if (f.prox !== undefined) { var p = f.prox; delete f.prox; evpRepintar(f); evpPuntos(id, p === '' ? auto : p); return; }
+      evpRepintar(f);
+    }, function (m) {
+      f.guardando = false; f.manual = antes; delete f.prox;
+      evpRepintar(f);
+      toast('No se guardó: ' + m, 'err');
+    });
   }
   var CAL = null;
   function abrirCalificar(idDest) {
@@ -1532,6 +2176,12 @@
     var archivos = ent ? S.det.archivos.filter(function (x) { return x.id_entrega === ent.id_entrega; }) : [];
     var aportes = ent ? S.det.aportes.filter(function (x) { return x.id_entrega === ent.id_entrega; }) : [];
     CAL = { id_actividad: a.id_actividad, id_dest: idDest, enEq: enEq, rub: rub, max: Number(a.puntaje_maximo) || 10, id_entrega: ent ? ent.id_entrega : '' };
+    var todosD = destinatarios(p), posD = -1, sigD = '';
+    todosD.forEach(function (x, k) { if (x.id === idDest) posD = k; });
+    for (var kk = 1; kk < todosD.length && !sigD; kk++) {
+      var cand = todosD[(posD + kk) % todosD.length], ec = entregaDe(a.id_actividad, cand.id, enEq);
+      if (ec && ec.estado === 'ENTREGADO') sigD = cand.id;
+    }
 
     var h = '<div class="chips" style="margin-top:12px">' + chipEntrega(ent, a) + (ent && ent.fecha_entrega ? '<span class="chip">Enviado: ' + esc(fFechaHora(ent.fecha_entrega)) + '</span>' : '') + '</div>';
     if (dd.sub) h += '<p class="nota">Integrantes: ' + esc(dd.sub) + '</p>';
@@ -1585,7 +2235,8 @@
       '<label class="check" style="margin-top:12px"><input type="checkbox" id="cal-pub"' + (publicada ? ' checked' : '') + '> Mostrar la nota ' + (enEq ? 'al equipo' : 'al estudiante') + '</label>' +
       '<div class="acciones-form"><button type="button" class="btn sec" data-accion="cerrarModal">Cancelar</button>' +
       (ent && (ent.estado === 'ENTREGADO' || ent.estado === 'CALIFICADO') ? '<button type="button" class="btn sec" data-accion="devolver">Devolver para corregir</button>' : '') +
-      '<button type="button" class="btn" data-accion="guardarCal">Guardar calificación</button></div>';
+      '<button type="button" class="btn' + (sigD ? ' sec' : '') + '" data-accion="guardarCal">Guardar calificación</button>' +
+      (sigD ? '<button type="button" class="btn" data-accion="guardarCalSig" data-id="' + esc(sigD) + '">Guardar y siguiente ▶</button>' : '') + '</div>';
     abrirModal(a.titulo + ' — ' + dd.nombre, h);
     actualizarTotal();
   }
@@ -1600,7 +2251,8 @@
     });
     el.textContent = smax ? String(Math.round(suma / smax * CAL.max * 100) / 100) : '0';
   }
-  function guardarCal() {
+  function guardarCal(sig) {
+    sig = typeof sig === 'string' ? sig : '';
     var d = { id_actividad: CAL.id_actividad, comentario: $('cal-com').value, publicar: $('cal-pub').checked, individuales: {} };
     if (CAL.enEq) d.id_equipo = CAL.id_dest; else d.id_estudiante = CAL.id_dest;
     if (CAL.rub && CAL.rub.criterios.length) {
@@ -1613,7 +2265,12 @@
       if (d.nota === '') { toast('Escriba la nota.', 'err'); return; }
     }
     document.querySelectorAll('.ind-inp').forEach(function (i) { if (i.value !== '') d.individuales[i.getAttribute('data-est')] = i.value; });
-    api('calificar', d, function (r) { S.det = r.detalle; cerrarModal(); render(); toast('Calificación guardada.'); });
+    var actG = CAL.id_actividad;
+    api('calificar', d, function (r) {
+      S.det = r.detalle; cerrarModal(); galDespues({ act: actG, items: [] }); render();
+      if (sig && porId(destinatarios(proyectoActual()), 'id', sig)) { abrirCalificar(sig); toast('Guardada. Siguiente entrega.'); }
+      else toast('Calificación guardada.');
+    });
   }
   function devolverEntrega() {
     if (!CAL || !CAL.id_entrega) return;
@@ -1891,7 +2548,9 @@
     var conEv = R.preguntas.some(function (q) { return q.evidencia; });
     var h = '<div class="stats"><div class="stat"><b>' + (R.promedio === null ? '—' : esc(R.promedio)) + '</b><span>Promedio (sobre ' + esc(c.puntaje_maximo) + ')</span></div>' +
       '<div class="stat"><b>' + hechos + '/' + R.filas.length + '</b><span>Respondieron</span></div></div>';
-    h += '<div class="panel"><div class="fila-sup"><h3>Estudiantes</h3><button type="button" class="btn sec chico" data-accion="recargarQ">Actualizar</button></div><div class="lista">' + R.filas.map(function (f) {
+    h += '<div class="panel"><div class="fila-sup"><h3>Estudiantes</h3><div class="botones" style="margin:0">' +
+      (conEv ? '<button type="button" class="btn chico" data-accion="evPreg">📷 Revisar fotos por pregunta</button>' : '') +
+      '<button type="button" class="btn sec chico" data-accion="recargarQ">Actualizar</button></div></div><div class="lista">' + R.filas.map(function (f) {
       var chip = f.estado === 'TERMINADO' ? '<span class="chip ' + (f.nota / f.max * 10 >= 7 ? 'verde' : 'rojo') + '">Nota: ' + esc(f.nota) + ' / ' + esc(f.max) + '</span>'
         : (f.estado === 'EN_CURSO' ? '<span class="chip amarillo">Respondiendo ahora</span>' : '<span class="chip">Pendiente</span>');
       return '<div class="actividad"><div class="act-info"><div class="fila-nombre">' + esc(f.nombre) + '</div><div class="nota">' +
@@ -4115,7 +4774,7 @@
       inp.closest('.crit').querySelectorAll('.nivel').forEach(function (b) { b.classList.toggle('sel', b.getAttribute('data-id') === id); });
       actualizarTotal();
     },
-    guardarCal: guardarCal,
+    guardarCal: function () { guardarCal(''); },
     devolver: devolverEntrega,
     nuevaRubrica: function () { formRubrica(null); },
     editarRubrica: function (id) { formRubrica(porId(S.d.rubricas, 'id_rubrica', id)); },
@@ -4164,6 +4823,13 @@
     }
   };
 
+  Object.keys(ACC_GAL).forEach(function (k) { ACCIONES_UI[k] = ACC_GAL[k]; });
+  // v3.6: no redibujar una tarjeta mientras se está tocando (para no perder el clic)
+  document.addEventListener('pointerdown', function () {
+    GAL.abajo = true; clearTimeout(GAL.tAbajo);
+    GAL.tAbajo = setTimeout(function () { GAL.abajo = false; }, 1500);
+  }, true);
+  document.addEventListener('click', function () { GAL.abajo = false; }, true);
   document.addEventListener('click', function (ev) {
     if (!ev.target.closest('.usuario-menu')) $('menu-u').classList.add('oculto');
     var mat = ev.target.closest('a[data-material]');
@@ -4183,6 +4849,8 @@
   });
   document.addEventListener('change', function (ev) {
     var t = ev.target, c = t.getAttribute('data-cambio');
+    if (galCambioCampo(t)) return;
+    if (c === 'evpSel') { abrirEvPreg(t.value); return; }
     if (c === 'curso') { S.curso = t.value; S.sel = {}; S.busca = ''; render(); }
     else if (c === 'cursoP') { S.cursoP = t.value; render(); }
     else if (c === 'actSel') { S.actSel = t.value; render(); }
