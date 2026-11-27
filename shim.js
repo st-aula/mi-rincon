@@ -1,4 +1,4 @@
-/* Mi Rincón (Aula ST) · v3.1 — conexión de la página (GitHub) con su Apps Script.
+/* Mi Rincón (Aula ST) · v3.6.2 — conexión de la página (GitHub) con su Apps Script.
    Reemplaza google.script.run por envíos al enlace /exec que está en config.js.
    Las pantallas de consulta se muestran al instante con lo último visto y se actualizan solas. */
 (function () {
@@ -16,14 +16,27 @@
     try { var q = []; for (var i = 0; i < localStorage.length; i++) { var k = localStorage.key(i); if (k && k.indexOf(PREF) === 0) q.push(k); } q.forEach(function (k) { localStorage.removeItem(k); }); } catch (e) {}
   }
 
-  function enviar(fn, args) {
+  /* v3.6.2: lecturas que se pueden repetir sin riesgo. Si el internet pierde la petición, se reintenta sola
+     en vez de esperar minutos. Los guardados NO se repiten solos. */
+  var LECTURA = { panel: 1, detalleProyecto: 1, libroNotas: 1, resultadosCuestionario: 1, respuestasIntento: 1, intentosQ: 1,
+    motivacion: 1, inicioDocente: 1, misProyectos: 1, vistasMaterial: 1, evidenciasPregunta: 1 };
+  function esLectura(fn, args) { return fn === 'inicializar' || (fn === 'api' && LECTURA[args[1]] === 1); }
+  function enviarSeguro(fn, args) {
+    if (!esLectura(fn, args)) return enviar(fn, args, fn === 'iniciarSesion' ? 45000 : 330000);
+    return enviar(fn, args, 30000).catch(function (e) {
+      if (e && e.name === 'AbortError') return enviar(fn, args, 60000);   // se perdió: un intento más
+      throw e;
+    });
+  }
+
+  function enviar(fn, args, ms) {
     if (!URL || !/^https:\/\/script\.google\.com\/macros\/s\/[A-Za-z0-9_-]+\/exec$/.test(URL)) {
       return Promise.reject(new Error('Falta el enlace del servidor en config.js'));
     }
     var cuerpo = JSON.stringify({ fn: fn, args: args });
     var opc = { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: cuerpo, redirect: 'follow' };
     var ctl = null, reloj = null;
-    if (window.AbortController) { ctl = new AbortController(); opc.signal = ctl.signal; reloj = setTimeout(function () { ctl.abort(); }, 330000); }
+    if (window.AbortController) { ctl = new AbortController(); opc.signal = ctl.signal; reloj = setTimeout(function () { ctl.abort(); }, ms || 330000); }
     return fetch(URL, opc).then(function (r) {
       if (!r.ok) throw new Error('HTTP ' + r.status);
       return r.json();
@@ -63,7 +76,7 @@
       try { var viejo = JSON.parse(previo); mostrado = true; setTimeout(function () { exito(viejo); }, 0); } catch (e) { previo = null; }
     }
 
-    enviar(fn, args).then(function (r) {
+    enviarSeguro(fn, args).then(function (r) {
       if (fn === 'inicializar') { r = marca(r); if (r && r.app) ultimaApp = r.app; }
       if (fn === 'iniciarSesion' && r && r.ok && r.token && r.usuario && !r.usuario.debeCambiar && ultimaApp) {
         guardar(PREF + huella(r.token) + ':inicializar', JSON.stringify({ app: ultimaApp, usuario: r.usuario }));
