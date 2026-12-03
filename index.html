@@ -560,6 +560,15 @@
     body.imprimiendo > #imprimir{display:block!important}
     body.imprimiendo{background:#fff}
   }
+  /* v3.7 · juegos */
+  .jg-capa{position:fixed;inset:0;z-index:45;background:#fff;display:flex;flex-direction:column}
+  .jg-barra{display:flex;align-items:center;gap:12px;padding:8px 12px;background:#0B3D91;color:#fff;min-height:52px;flex:none}
+  .jg-barra b{flex:1;font-size:15px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .jg-salir{background:#FFC000;color:#14213D;border:0;border-radius:10px;padding:8px 14px;font:inherit;font-weight:800;cursor:pointer;margin:0;width:auto}
+  .jg-marco{flex:1;width:100%;border:0;background:#fff;display:block}
+  body.jg-abierto{overflow:hidden}
+  .jg-oculto{opacity:.72}
+  .libro tr.jg-falta td,.libro tr.jg-falta td.col-nombre{background:#fef2f2}
 </style></head><body>
 
 <div id="v-cargando" class="centro"><div class="girar"></div></div>
@@ -642,7 +651,7 @@
   var TILDES = new RegExp('[' + String.fromCharCode(768) + '-' + String.fromCharCode(879) + ']', 'g');
   var TIPOS_ENTREGA = { TEXTO_ARCHIVO: 'Entrega: texto y archivo', TEXTO: 'Entrega: texto', ARCHIVO: 'Entrega: archivo', NINGUNA: 'Sin entrega' };
   var COLORES = [['#4f46e5', 'Morado'], ['#0284c7', 'Azul'], ['#059669', 'Verde'], ['#ea580c', 'Naranja'], ['#db2777', 'Rosado'], ['#475569', 'Gris']];
-  var PESTANAS = [['inicio', 'Inicio'], ['cursos', 'Cursos'], ['estudiantes', 'Estudiantes'], ['proyectos', 'Proyectos'], ['cuestionarios', 'Cuestionarios'], ['materiales', 'Materiales'], ['seguimiento', 'Seguimiento'], ['motivacion', 'Motivación'], ['rubricas', 'Rúbricas'], ['asignaturas', 'Asignaturas'], ['guia', 'Guía']];
+  var PESTANAS = [['inicio', 'Inicio'], ['cursos', 'Cursos'], ['estudiantes', 'Estudiantes'], ['proyectos', 'Proyectos'], ['cuestionarios', 'Cuestionarios'], ['materiales', 'Materiales'], ['juegos', 'Juegos'], ['seguimiento', 'Seguimiento'], ['motivacion', 'Motivación'], ['rubricas', 'Rúbricas'], ['asignaturas', 'Asignaturas'], ['guia', 'Guía']];
 
   /* ---------- Utilidades ---------- */
   function guardarToken(t) { tokenMemoria = t; try { localStorage.setItem(CLAVE_TOKEN, t); } catch (e) {} }
@@ -970,7 +979,7 @@
     if (!S.d) return;
     $('nav-est').classList.add('oculto');
     document.body.classList.remove('con-nav-est');
-    var vistaNav = S.vista === 'proyecto' ? 'proyectos' : (S.vista === 'cuest' ? 'cuestionarios' : S.vista);
+    var vistaNav = S.vista === 'proyecto' ? 'proyectos' : (S.vista === 'cuest' ? 'cuestionarios' : (S.vista === 'juego' ? 'juegos' : S.vista));
     $('nav').innerHTML = PESTANAS.map(function (p) {
       return '<button type="button" class="tab' + (p[0] === vistaNav ? ' activa' : '') + '" data-accion="ir" data-id="' + p[0] + '">' + p[1] + '</button>';
     }).join('');
@@ -988,6 +997,8 @@
     else if (S.vista === 'guia') h = vGuia();
     else if (S.vista === 'motivacion') h = vMotivacion();
     else if (S.vista === 'materiales') h = vMateriales();
+    else if (S.vista === 'juegos') h = vJuegos();
+    else if (S.vista === 'juego') h = vJuegoRes();
     else h = vInicio();
     $('contenido').innerHTML = h;
     if (S.vista === 'estudiantes') pintarListaEst();
@@ -3482,7 +3493,7 @@
   }
 
   /* ----- v3.3: motivación del estudiante (trimestre, racha, nivel, monedas, tienda) ----- */
-  var DET_TXT = { ENTREGA: 'entrega(s)', CUESTIONARIO: 'cuestionario(s)', APORTE: 'aporte(s) al equipo', MISION: 'misión(es)', INSIGNIA: 'insignia(s)', AJUSTE: 'ajuste(s) del profe' };
+  var DET_TXT = { ENTREGA: 'entrega(s)', CUESTIONARIO: 'cuestionario(s)', APORTE: 'aporte(s) al equipo', MISION: 'misión(es)', INSIGNIA: 'insignia(s)', AJUSTE: 'ajuste(s) del profe', JUEGO: 'juego(s)' };
   var EST_CANJE = { PENDIENTE: ['amarillo', 'Esperando al profe'], APROBADO: ['verde', 'Aprobado'], HECHO: ['verde', 'Hecho'], RECHAZADO: ['rojo', 'Rechazado · monedas devueltas'], ANULADO: ['', 'Anulado · monedas devueltas'] };
   function chipCanje(e) { var x = EST_CANJE[e] || ['', e]; return '<span class="chip ' + x[0] + '">' + esc(x[1]) + '</span>'; }
   function gmHero(m) {
@@ -4271,6 +4282,7 @@
     ['inicio', 'Inicio', '<path d="M3 10l9-7 9 7v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path>'],
     ['agenda', 'Agenda', '<rect x="3" y="4" width="18" height="18" rx="2"></rect><path d="M16 2v4M8 2v4M3 10h18"></path>'],
     ['materiales', 'Materiales', '<path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"></path>'],
+    ['juegos', 'Juegos', '<rect x="2" y="6" width="20" height="12" rx="4"></rect><path d="M6 12h4M8 10v4"></path><circle cx="15.5" cy="11" r="1"></circle><circle cx="17.5" cy="13" r="1"></circle>'],
     ['portafolio', 'Portafolio', '<rect x="2" y="7" width="20" height="14" rx="2"></rect><path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"></path>']
   ];
   function navEstudiante() {
@@ -4278,8 +4290,8 @@
     var enQuiz = S.vista === 'quiz' || S.vista === 'quizIntro' || S.vista === 'quizRes';
     nv.classList.toggle('oculto', enQuiz);
     document.body.classList.toggle('con-nav-est', !enQuiz);
-    var act = S.vista === 'agenda' || S.vista === 'portafolio' || S.vista === 'materiales' ? S.vista : 'inicio';
-    nv.innerHTML = PEST_EST.map(function (p) {
+    var act = S.vista === 'agenda' || S.vista === 'portafolio' || S.vista === 'materiales' || S.vista === 'juegos' ? S.vista : 'inicio';
+    nv.innerHTML = PEST_EST.filter(function (p) { return p[0] !== 'juegos' || juegosEst().length; }).map(function (p) {
       return '<button type="button" class="tab-e' + (p[0] === act ? ' activa' : '') + '" data-accion="irEst" data-id="' + p[0] + '"' + (p[0] === act ? ' aria-current="page"' : '') + '>' +
         '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + p[2] + '</svg>' + p[1] + '</button>';
     }).join('');
@@ -4292,6 +4304,7 @@
     if (S.vista === 'agenda') { $('contenido').innerHTML = vAgenda(); return; }
     if (S.vista === 'portafolio') { $('contenido').innerHTML = vPortafolio(); return; }
     if (S.vista === 'materiales') { $('contenido').innerHTML = vMaterialesEst(); return; }
+    if (S.vista === 'juegos') { $('contenido').innerHTML = vJuegosEst(); return; }
     if (S.vista === 'quiz' && S.quiz) $('contenido').innerHTML = vQuiz();
     else if (S.vista === 'quizRes' && S.qres) $('contenido').innerHTML = vQuizRes();
     else if (S.vista === 'quizIntro' && S.qintro) $('contenido').innerHTML = vQuizIntro();
@@ -4309,6 +4322,7 @@
       h += '<div class="aviso-mat"><span class="mat-ico" style="background:#4F46E5">' + nuevos + '</span><div style="flex:1"><b>' + (nuevos === 1 ? 'Tiene 1 material nuevo' : 'Tiene ' + nuevos + ' materiales nuevos') + '</b><div class="nota">Diapositivas y archivos de sus clases.</div></div>' +
         '<button type="button" class="btn chico" data-accion="irEst" data-id="materiales">Ver</button></div>';
     }
+    h += avisoJuegosEst();
     var suma = 0, nNotas = 0, hechas = 0, pendientes = 0, ahoraE = new Date();
     Object.keys(d.entregas).forEach(function (k) {
       var e = d.entregas[k];
@@ -4836,7 +4850,427 @@
     }
   };
 
+  /* ================= JUEGOS (v3.7) =================
+   * El docente sube la página .html del juego; se abre dentro del aula en un marco aislado
+   * (sin acceso a la sesión). Al terminar el Reto final, el juego envía
+   *   window.parent.postMessage({ aulaJuego: 'fin', puntaje: X }, '*')   (X sobre 10)
+   * y el aula lo guarda con la sesión del estudiante. */
+  var JG = { capa: null, marco: null, id: '', prueba: false, archivo: null };
+  var CLAVE_JPEND = 'aulaST:jpend';
+  function nota10(v) { return v === null || v === undefined || v === '' ? '—' : String(Math.round(Number(v) * 100) / 100).replace('.', ','); }
+  function icoJuego() { return '<span class="mat-ico" style="background:#0B3D91" aria-hidden="true">🎮</span>'; }
+  function juegosEst() { return (S.e && S.e.juegos) || []; }
+
+  /* ---------- Docente: lista ---------- */
+  function vJuegos() {
+    var d = S.d, cursos = d.cursos.slice().sort(porTexto(nombreCurso));
+    var h = cabecera('Juegos', (S.cursoJ ? '<button type="button" class="btn sec chico" data-accion="excelCursoJ">⬇ Excel del curso</button>' : '') +
+      '<button type="button" class="btn chico" data-accion="nuevoJuego">+ Subir juego</button>') +
+      '<p class="nota" style="margin:-6px 0 14px">Suba la página .html de un juego. Sus estudiantes lo juegan con su usuario y el puntaje del Reto final se guarda solo, con todos los intentos.</p>';
+    if (!cursos.length) return h + vacio('Primero cree un curso en la pestaña Cursos.');
+    h += '<div class="panel filtros"><label style="margin-top:0">Curso</label><select data-cambio="cursoJ"><option value="">Todos los cursos</option>' + cursos.map(function (c) {
+      return '<option value="' + esc(c.id_curso) + '"' + (c.id_curso === S.cursoJ ? ' selected' : '') + '>' + esc(nombreCurso(c)) + '</option>';
+    }).join('') + '</select></div>';
+    var lista = (d.juegos || []).filter(function (j) { return !S.cursoJ || j.id_curso === S.cursoJ; });
+    if (!lista.length) return h + vacio('No hay juegos aquí. Use «+ Subir juego» para agregar uno.');
+    return h + lista.map(function (j) {
+      var c = porId(d.cursos, 'id_curso', j.id_curso), a = porId(d.asignaturas, 'id_asignatura', j.id_asignatura);
+      var total = cuantosVen(j, j.id_curso);
+      return '<div class="mat' + (j.estado === 'OCULTO' ? ' jg-oculto' : '') + '">' + icoJuego() + '<div class="mat-info"><h3>' + esc(j.titulo) + '</h3>' +
+        '<div class="nota">' + esc([nombreCurso(c), a ? a.nombre : '', fFecha(j.fecha), j.nombre_archivo].filter(Boolean).join(' · ')) + '</div>' +
+        (j.descripcion ? '<p class="texto">' + enlazar(esc(j.descripcion)) + '</p>' : '') +
+        '<div class="chips" style="margin-top:6px">' +
+        (j.conectado ? '<span class="chip ' + (j.hicieron ? 'verde' : '') + '">Lo hicieron ' + j.hicieron + ' de ' + total + '</span>' : '<span class="chip amarillo">⚠ No envía puntaje (solo práctica)</span>') +
+        (j.conectado ? (j.puntos ? '<span class="chip morado">Da puntos de Mi Rincón</span>' : '<span class="chip">Sin puntos</span>') : '') +
+        (j.estado === 'OCULTO' ? '<span class="chip rojo">Oculto para los estudiantes</span>' : '') + chipQuien(j) + '</div>' +
+        '<div class="botones">' + (j.conectado ? '<button type="button" class="btn chico" data-accion="resJuego" data-id="' + esc(j.id_juego) + '">Ver resultados</button>' : '') +
+        '<button type="button" class="btn sec chico" data-accion="probarJuego" data-id="' + esc(j.id_juego) + '">Probar</button>' +
+        '<button type="button" class="btn sec chico" data-accion="editarJuego" data-id="' + esc(j.id_juego) + '">Editar</button>' +
+        '<button type="button" class="btn sec chico" data-accion="archivoJuego" data-id="' + esc(j.id_juego) + '">Cambiar archivo</button>' +
+        '<button type="button" class="btn sec chico" data-accion="ocultarJuego" data-id="' + esc(j.id_juego) + '">' + (j.estado === 'OCULTO' ? 'Mostrar' : 'Ocultar') + '</button>' +
+        '<button type="button" class="btn peligro-sec chico" data-accion="quitarJuego" data-id="' + esc(j.id_juego) + '">Quitar</button></div></div></div>';
+    }).join('');
+  }
+
+  /* ---------- Docente: subir ---------- */
+  function htmlArchivoJuego(id) {
+    return '<label for="' + id + '">Archivo del juego (.html)</label><input type="file" id="' + id + '" accept=".html,.htm,text/html">' +
+      '<div id="' + id + '-est" class="nota" style="margin-top:6px"></div>';
+  }
+  function leerArchivoJuego(idInput, alListo) {
+    var f = $(idInput).files[0];
+    JG.archivo = null;
+    var est = $(idInput + '-est');
+    if (!f) { est.innerHTML = ''; return; }
+    if (!/[.]html?$/i.test(f.name)) { est.innerHTML = '<span class="chip rojo">Elija un archivo .html</span>'; return; }
+    if (f.size > 2 * 1048576) { est.innerHTML = '<span class="chip rojo">El archivo pesa más de 2 MB</span>'; return; }
+    var lector = new FileReader();
+    lector.onload = function () {
+      var html = String(lector.result || '');
+      var t = /<title[^>]*>([^<]*)<[/]title>/i.exec(html);
+      JG.archivo = { nombre: f.name, html: html, titulo: t ? t[1].trim() : f.name.replace(/[.][^.]+$/, ''), conectado: /aulaJuego/.test(html) };
+      est.innerHTML = JG.archivo.conectado
+        ? '<span class="chip verde">✓ Este juego envía el puntaje al aula</span>'
+        : '<span class="chip amarillo">⚠ Este juego no enviará el puntaje</span><br>Puede publicarlo igual como práctica (sin registro). Para que registre, pídale al otro chat que al terminar el Reto final incluya: <code>window.parent.postMessage({ aulaJuego: &#39;fin&#39;, puntaje: PUNTAJE }, &#39;*&#39;)</code> con el puntaje sobre 10.';
+      if (alListo) alListo(JG.archivo);
+    };
+    lector.onerror = function () { est.innerHTML = '<span class="chip rojo">No se pudo leer el archivo</span>'; };
+    lector.readAsText(f, 'UTF-8');
+  }
+  function formJuego() {
+    var cursos = S.d.cursos.filter(activo).sort(porTexto(nombreCurso));
+    if (!cursos.length) { toast('Primero cree un curso.', 'err'); return; }
+    var cur = S.cursoJ || '';
+    var asigDef = cur ? asigUnica(cur) : '';
+    JG.archivo = null;
+    var h = '<div class="form">' + htmlArchivoJuego('jg-archivo') +
+      '<label>Cursos (puede elegir varios)</label><div class="lista-checks" id="jg-cursos">' + cursos.map(function (c) {
+        return '<label class="check"><input type="checkbox" value="' + esc(c.id_curso) + '"' + (c.id_curso === cur ? ' checked' : '') + '> ' + esc(nombreCurso(c)) + '</label>';
+      }).join('') + '</div>' +
+      '<label for="jg-asig">Asignatura</label><select id="jg-asig">' + opcionesAsig(asigDef).map(function (o) {
+        return '<option value="' + esc(o[0]) + '"' + (o[0] === asigDef ? ' selected' : '') + '>' + esc(o[1]) + '</option>';
+      }).join('') + '</select>' +
+      '<label for="jg-titulo">Título</label><input id="jg-titulo" maxlength="150" placeholder="Ej.: Teorema de Pitágoras">' +
+      '<label for="jg-desc">Descripción (opcional)</label><textarea id="jg-desc" rows="2" maxlength="1000" placeholder="Ej.: Practiquen y hagan el Reto final antes del viernes."></textarea>' +
+      '<label class="check" style="margin-top:16px"><input type="checkbox" id="jg-puntos" checked> Dar puntos de Mi Rincón (5 + su mejor puntaje, una sola vez por juego)</label>' +
+      '<div class="acciones-form"><button type="button" class="btn sec" data-accion="cerrarModal">Cancelar</button><button type="button" class="btn" data-accion="guardarJuego">Publicar juego</button></div></div>';
+    abrirModal('Subir juego', h);
+    $('jg-archivo').addEventListener('change', function () {
+      leerArchivoJuego('jg-archivo', function (a) { if (!$('jg-titulo').value.trim()) $('jg-titulo').value = a.titulo.slice(0, 150); });
+    });
+    $('jg-cursos').addEventListener('change', function () {
+      var m = [].slice.call($('jg-cursos').querySelectorAll('input:checked'));
+      if (m.length === 1) { var u = asigUnica(m[0].value); if (u) $('jg-asig').value = u; }
+    });
+  }
+  function guardarJuego() {
+    var a = JG.archivo;
+    if (!a) { toast('Elija el archivo .html del juego.', 'err'); return; }
+    var cursos = [].slice.call($('jg-cursos').querySelectorAll('input:checked')).map(function (x) { return x.value; });
+    if (!cursos.length) { toast('Elija al menos un curso.', 'err'); return; }
+    var titulo = $('jg-titulo').value.trim();
+    if (!titulo) { toast('Escriba el título.', 'err'); return; }
+    api('subirJuego', { cursos: cursos, id_asignatura: $('jg-asig').value, titulo: titulo, descripcion: $('jg-desc').value, puntos: $('jg-puntos').checked, nombre: a.nombre, html: a.html }, function (r) {
+      S.d = r.panel; cerrarModal(); JG.archivo = null; render();
+      toast(r.conectado ? 'Juego publicado. Sus estudiantes ya lo pueden jugar.' : 'Juego publicado como práctica: no registrará puntajes.');
+    });
+  }
+  function formArchivoJuego(id) {
+    var j = porId(S.d.juegos || [], 'id_juego', id);
+    if (!j) return;
+    JG.archivo = null;
+    abrirModal('Cambiar archivo del juego', '<div class="form"><p class="nota" style="margin-top:12px"><b>' + esc(j.titulo) + '</b><br>Suba la nueva versión. Los intentos que ya hicieron sus estudiantes se conservan.</p>' +
+      htmlArchivoJuego('jg-archivo2') + '<div class="acciones-form"><button type="button" class="btn sec" data-accion="cerrarModal">Cancelar</button><button type="button" class="btn" data-accion="guardarArchivoJuego" data-id="' + esc(id) + '">Cambiar archivo</button></div></div>');
+    $('jg-archivo2').addEventListener('change', function () { leerArchivoJuego('jg-archivo2'); });
+  }
+
+  /* ---------- Docente: resultados ---------- */
+  function filasResumenJ(j) {
+    var hechos = j.filas.filter(function (f) { return f.intentos > 0; });
+    var suma = 0;
+    hechos.forEach(function (f) { suma += f.mejor; });
+    return { si: hechos.length, total: j.filas.length, prom: hechos.length ? Math.round(suma / hechos.length * 100) / 100 : null };
+  }
+  function vJuegoRes() {
+    var R = S.juegoRes;
+    if (!R || !R.juegos.length) return cabecera('Resultados', '<button type="button" class="btn sec chico" data-accion="irJuegos">← Volver</button>') + vacio('No hay datos.');
+    var j = R.juegos[0], r = filasResumenJ(j);
+    var h = cabecera(j.titulo, '<button type="button" class="btn sec chico" data-accion="irJuegos">← Volver</button>' +
+      '<button type="button" class="btn sec chico" data-accion="resJuego" data-id="' + esc(j.id_juego) + '">↻ Actualizar</button>' +
+      '<button type="button" class="btn chico" data-accion="excelJuego">⬇ Excel</button>');
+    h += '<p class="nota" style="margin:-6px 0 10px">' + esc([R.curso, j.asignatura].filter(Boolean).join(' · ')) + ' · Se muestra el mejor puntaje de cada estudiante (sobre 10).</p>';
+    h += '<div class="chips" style="margin-bottom:6px"><span class="chip verde">Lo hicieron ' + r.si + ' de ' + r.total + '</span>' +
+      '<span class="chip ' + (r.total - r.si ? 'rojo' : 'verde') + '">Faltan ' + (r.total - r.si) + '</span>' +
+      (r.prom !== null ? '<span class="chip morado">Promedio de los mejores: ' + nota10(r.prom) + '</span>' : '') + '</div>';
+    h += '<div class="tabla-wrap"><table class="libro"><thead><tr><th>N.º</th><th class="col-nombre">Estudiante</th><th>Mejor<small>sobre 10</small></th><th>Intentos</th><th>Último intento</th><th>Todos los puntajes</th></tr></thead><tbody>' +
+      j.filas.map(function (f, i) {
+        var no = !f.intentos;
+        return '<tr class="' + (no ? 'jg-falta' : '') + '"><td>' + (i + 1) + '</td><td class="col-nombre">' + esc(f.nombre) + (no ? '<br><span class="chip rojo">No lo ha hecho</span>' : '') + '</td>' +
+          '<td class="' + (no ? 'n-gris' : (f.mejor >= 7 ? 'n-ok' : 'n-mal')) + '">' + nota10(f.mejor) + '</td><td>' + f.intentos + '</td>' +
+          '<td>' + (f.ultima ? esc(fFechaHora(f.ultima.replace(' ', 'T'))) : '—') + '</td><td style="white-space:normal;text-align:left">' + (f.puntajes.length ? esc(f.puntajes.map(nota10).join(' · ')) : '—') + '</td></tr>';
+      }).join('') + '</tbody></table></div>';
+    return h;
+  }
+
+  /* ---------- Excel (.xlsx hecho aquí mismo, sin servidor) ---------- */
+  var CRC_T = null;
+  function crc32(b) {
+    if (!CRC_T) { CRC_T = []; for (var n = 0; n < 256; n++) { var c = n; for (var k = 0; k < 8; k++) c = c & 1 ? 0xEDB88320 ^ (c >>> 1) : c >>> 1; CRC_T[n] = c >>> 0; } }
+    var x = 0xFFFFFFFF;
+    for (var i = 0; i < b.length; i++) x = CRC_T[(x ^ b[i]) & 255] ^ (x >>> 8);
+    return (x ^ 0xFFFFFFFF) >>> 0;
+  }
+  function zipGuardado(archivos) {
+    var enc = new TextEncoder(), partes = [], central = [], off = 0;
+    archivos.forEach(function (a) {
+      var nom = enc.encode(a[0]), dat = enc.encode(a[1]), crc = crc32(dat);
+      var lh = new DataView(new ArrayBuffer(30));
+      lh.setUint32(0, 0x04034b50, true); lh.setUint16(4, 20, true); lh.setUint16(6, 2048, true); lh.setUint16(8, 0, true);
+      lh.setUint16(10, 0, true); lh.setUint16(12, 33, true); lh.setUint32(14, crc, true); lh.setUint32(18, dat.length, true); lh.setUint32(22, dat.length, true);
+      lh.setUint16(26, nom.length, true); lh.setUint16(28, 0, true);
+      partes.push(new Uint8Array(lh.buffer), nom, dat);
+      var ch = new DataView(new ArrayBuffer(46));
+      ch.setUint32(0, 0x02014b50, true); ch.setUint16(4, 20, true); ch.setUint16(6, 20, true); ch.setUint16(8, 2048, true); ch.setUint16(10, 0, true);
+      ch.setUint16(12, 0, true); ch.setUint16(14, 33, true); ch.setUint32(16, crc, true); ch.setUint32(20, dat.length, true); ch.setUint32(24, dat.length, true);
+      ch.setUint16(28, nom.length, true); ch.setUint16(30, 0, true); ch.setUint16(32, 0, true); ch.setUint16(34, 0, true); ch.setUint16(36, 0, true);
+      ch.setUint32(38, 0, true); ch.setUint32(42, off, true);
+      central.push(new Uint8Array(ch.buffer), nom);
+      off += 30 + nom.length + dat.length;
+    });
+    var tamC = 0;
+    central.forEach(function (p) { tamC += p.length; });
+    var fin = new DataView(new ArrayBuffer(22));
+    fin.setUint32(0, 0x06054b50, true); fin.setUint16(8, archivos.length, true); fin.setUint16(10, archivos.length, true);
+    fin.setUint32(12, tamC, true); fin.setUint32(16, off, true);
+    return new Blob(partes.concat(central, [new Uint8Array(fin.buffer)]), { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
+  }
+  function xEsc(s) { return String(s === null || s === undefined ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
+  function colLetra(n) { var s = ''; n++; while (n > 0) { var m = (n - 1) % 26; s = String.fromCharCode(65 + m) + s; n = Math.floor((n - 1) / 26); } return s; }
+  function nombreHojaX(t, usados) {
+    var malos = ':*?/[]' + String.fromCharCode(92);
+    var s = String(t || 'Hoja').split('').filter(function (ch) { return malos.indexOf(ch) === -1; }).join('').trim().slice(0, 28) || 'Hoja';
+    var b = s, i = 2;
+    while (usados[s.toLowerCase()]) { s = b.slice(0, 25) + ' (' + i + ')'; i++; }
+    usados[s.toLowerCase()] = true;
+    return s;
+  }
+  /* hoja: { nombre, anchos:[...], filas:[[{v, s}]] }  s: 0 normal · 1 encabezado · 2 falta (rojo) · 3 título */
+  function hacerXlsx(hojas, archivo) {
+    var usados = {};
+    hojas.forEach(function (hj) { hj.nombreX = nombreHojaX(hj.nombre, usados); });
+    var xml = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>';
+    var ar = [];
+    ar.push(['[Content_Types].xml', xml + '<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/>' +
+      '<Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/>' +
+      hojas.map(function (hj, i) { return '<Override PartName="/xl/worksheets/sheet' + (i + 1) + '.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>'; }).join('') + '</Types>']);
+    ar.push(['_rels/.rels', xml + '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/></Relationships>']);
+    ar.push(['xl/workbook.xml', xml + '<workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><sheets>' +
+      hojas.map(function (hj, i) { return '<sheet name="' + xEsc(hj.nombreX) + '" sheetId="' + (i + 1) + '" r:id="rId' + (i + 1) + '"/>'; }).join('') + '</sheets></workbook>']);
+    ar.push(['xl/_rels/workbook.xml.rels', xml + '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">' +
+      hojas.map(function (hj, i) { return '<Relationship Id="rId' + (i + 1) + '" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet' + (i + 1) + '.xml"/>'; }).join('') +
+      '<Relationship Id="rId' + (hojas.length + 1) + '" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/></Relationships>']);
+    ar.push(['xl/styles.xml', xml + '<styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">' +
+      '<fonts count="3"><font><sz val="11"/><name val="Calibri"/></font><font><b/><sz val="11"/><name val="Calibri"/></font><font><b/><sz val="14"/><color rgb="FF0B3D91"/><name val="Calibri"/></font></fonts>' +
+      '<fills count="4"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill><fill><patternFill patternType="solid"><fgColor rgb="FFDCE6F5"/><bgColor indexed="64"/></patternFill></fill><fill><patternFill patternType="solid"><fgColor rgb="FFFEE2E2"/><bgColor indexed="64"/></patternFill></fill></fills>' +
+      '<borders count="2"><border><left/><right/><top/><bottom/><diagonal/></border><border><left style="thin"><color rgb="FFBFC7D5"/></left><right style="thin"><color rgb="FFBFC7D5"/></right><top style="thin"><color rgb="FFBFC7D5"/></top><bottom style="thin"><color rgb="FFBFC7D5"/></bottom><diagonal/></border></borders>' +
+      '<cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs>' +
+      '<cellXfs count="4"><xf numFmtId="0" fontId="0" fillId="0" borderId="1" xfId="0" applyBorder="1"/><xf numFmtId="0" fontId="1" fillId="2" borderId="1" xfId="0" applyFont="1" applyFill="1" applyBorder="1"/>' +
+      '<xf numFmtId="0" fontId="0" fillId="3" borderId="1" xfId="0" applyFill="1" applyBorder="1"/><xf numFmtId="0" fontId="2" fillId="0" borderId="0" xfId="0" applyFont="1"/></cellXfs>' +
+      '<cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles></styleSheet>']);
+    hojas.forEach(function (hj, i) {
+      var filas = hj.filas.map(function (fila, r) {
+        return '<row r="' + (r + 1) + '">' + fila.map(function (c, k) {
+          if (c === null || c === undefined) return '';
+          var ref = colLetra(k) + (r + 1), s = c.s ? ' s="' + c.s + '"' : '';
+          if (typeof c.v === 'number' && isFinite(c.v)) return '<c r="' + ref + '"' + s + '><v>' + c.v + '</v></c>';
+          return '<c r="' + ref + '"' + s + ' t="inlineStr"><is><t xml:space="preserve">' + xEsc(c.v) + '</t></is></c>';
+        }).join('') + '</row>';
+      }).join('');
+      var cols = (hj.anchos || []).map(function (w, k) { return '<col min="' + (k + 1) + '" max="' + (k + 1) + '" width="' + w + '" customWidth="1"/>'; }).join('');
+      ar.push(['xl/worksheets/sheet' + (i + 1) + '.xml', xml + '<worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">' + (cols ? '<cols>' + cols + '</cols>' : '') + '<sheetData>' + filas + '</sheetData></worksheet>']);
+    });
+    var blob = zipGuardado(ar);
+    var a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = archivo.replace(/[:*?"<>|/]/g, '-') + '.xlsx';
+    document.body.appendChild(a); a.click();
+    setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 4000);
+  }
+  function hojaJuego(R, j) {
+    var r = filasResumenJ(j);
+    var filas = [[{ v: j.titulo, s: 3 }], [{ v: [R.curso, j.asignatura].filter(Boolean).join(' · ') }], [],
+      ['N.º', 'Estudiante', 'Estado', 'Mejor puntaje (sobre 10)', 'Intentos', 'Primer intento', 'Último intento', 'Todos los puntajes'].map(function (t) { return { v: t, s: 1 }; })];
+    j.filas.forEach(function (f, i) {
+      var no = !f.intentos, s = no ? 2 : 0;
+      filas.push([{ v: i + 1, s: s }, { v: f.nombre, s: s }, { v: no ? 'NO LO HA HECHO' : 'Lo hizo', s: s }, { v: no ? '' : f.mejor, s: s }, { v: f.intentos, s: s },
+        { v: f.primera || '', s: s }, { v: f.ultima || '', s: s }, { v: f.puntajes.map(nota10).join(' · '), s: s }]);
+    });
+    filas.push([]);
+    filas.push([null, { v: 'Lo hicieron ' + r.si + ' de ' + r.total + ' · Faltan ' + (r.total - r.si) + (r.prom !== null ? ' · Promedio de los mejores: ' + nota10(r.prom) : '') }]);
+    return { nombre: j.titulo, anchos: [6, 38, 16, 14, 10, 18, 18, 40], filas: filas };
+  }
+  function excelJuegos(R, archivo) {
+    var hojas = [];
+    if (R.juegos.length > 1) {
+      var filas = [[{ v: 'Juegos · ' + R.curso, s: 3 }], [{ v: 'Mejor puntaje de cada estudiante (sobre 10). En rojo: no lo ha hecho.' }], [],
+        [{ v: 'N.º', s: 1 }, { v: 'Estudiante', s: 1 }].concat(R.juegos.map(function (j) { return { v: j.titulo, s: 1 }; }), [{ v: 'Juegos hechos', s: 1 }])];
+      var nombres = [];
+      R.juegos.forEach(function (j) { j.filas.forEach(function (f) { if (nombres.indexOf(f.nombre) === -1) nombres.push(f.nombre); }); });
+      nombres.sort(function (a, b) { return a.localeCompare(b, 'es'); });
+      nombres.forEach(function (n, i) {
+        var hechos = 0, fila = [{ v: i + 1 }, { v: n }];
+        R.juegos.forEach(function (j) {
+          var f = null;
+          j.filas.forEach(function (x) { if (x.nombre === n) f = x; });
+          if (!f) fila.push({ v: 'No le corresponde' });
+          else if (!f.intentos) fila.push({ v: 'No lo ha hecho', s: 2 });
+          else { hechos++; fila.push({ v: f.mejor }); }
+        });
+        fila.push({ v: hechos + ' de ' + R.juegos.length });
+        filas.push(fila);
+      });
+      hojas.push({ nombre: 'Resumen', anchos: [6, 38].concat(R.juegos.map(function () { return 18; }), [14]), filas: filas });
+    }
+    R.juegos.forEach(function (j) { hojas.push(hojaJuego(R, j)); });
+    hacerXlsx(hojas, archivo);
+  }
+
+  /* ---------- Jugar (estudiante) y probar (docente) ---------- */
+  function cerrarJuegoUI() {
+    if (JG.capa) { JG.capa.remove(); JG.capa = null; JG.marco = null; }
+    document.body.classList.remove('jg-abierto');
+    JG.id = '';
+    render();
+  }
+  function abrirJuegoUI(titulo, html, id, prueba) {
+    if (JG.capa) JG.capa.remove();
+    JG.id = id; JG.prueba = !!prueba;
+    var capa = document.createElement('div');
+    capa.className = 'jg-capa';
+    capa.innerHTML = '<div class="jg-barra"><button type="button" class="jg-salir" data-accion="salirJuego">✕ Salir</button><b></b>' + (prueba ? '<span class="chip amarillo">Modo prueba: no se guarda</span>' : '') + '</div>';
+    capa.querySelector('b').textContent = titulo;
+    var marco = document.createElement('iframe');
+    marco.className = 'jg-marco';
+    marco.name = 'aula-juego';
+    marco.setAttribute('sandbox', 'allow-scripts');
+    marco.setAttribute('allow', 'autoplay');
+    marco.setAttribute('title', titulo);
+    capa.appendChild(marco);
+    document.body.appendChild(capa);
+    document.body.classList.add('jg-abierto');
+    marco.srcdoc = html;
+    JG.capa = capa; JG.marco = marco;
+  }
+  function jugar(id) {
+    api('abrirJuego', { id_juego: id }, function (r) { abrirJuegoUI(r.titulo, r.html, id, false); });
+  }
+  function leerPend() { try { var v = JSON.parse(localStorage.getItem(CLAVE_JPEND) || '[]'); return Array.isArray(v) ? v : []; } catch (e) { return []; } }
+  function guardarPend(l) { try { localStorage.setItem(CLAVE_JPEND, JSON.stringify(l.slice(-50))); } catch (e) {} }
+  function quitarPend(clave) { guardarPend(leerPend().filter(function (p) { return p.clave !== clave; })); }
+  function aplicarResultadoJ(id, r) {
+    var j = porId(juegosEst(), 'id_juego', id);
+    if (j) { j.mejor = r.mejor; j.intentos = r.intentos; j.ultima = r.ultima; }
+  }
+  var JENVIANDO = {};
+  function enviarIntentoJ(p, avisar) {
+    if (JENVIANDO[p.clave]) return;
+    JENVIANDO[p.clave] = 1;
+    apiSil('guardarIntentoJuego', { id_juego: p.id, puntaje: p.puntaje, clave: p.clave }, function (r) {
+      delete JENVIANDO[p.clave];
+      quitarPend(p.clave);
+      aplicarResultadoJ(p.id, r);
+      if (avisar) toast('✅ Guardado: ' + nota10(r.puntaje) + '/10 · Tu mejor: ' + nota10(r.mejor) + '/10 · Intentos: ' + r.intentos);
+      if (!JG.capa) render();
+    }, function (msg) {
+      delete JENVIANDO[p.clave];
+      if (/no es válido|solo de práctica|ya no está disponible|muchos intentos/i.test(msg || '')) { quitarPend(p.clave); if (avisar) toast(msg, 'err'); return; }
+      if (avisar) toast('No se pudo guardar tu puntaje por el internet. Se volverá a intentar solo; no cierres la sesión.', 'err');
+    }, 45000);
+  }
+  function reintentarPendJ() {
+    if (!S.u || S.u.tipo !== 'ESTUDIANTE') return;
+    leerPend().filter(function (p) { return p.u === S.u.usuario; }).forEach(function (p) { enviarIntentoJ(p, false); });
+  }
+  setInterval(reintentarPendJ, 30000);
+  window.addEventListener('message', function (ev) {
+    if (!JG.marco || ev.source !== JG.marco.contentWindow) return;
+    var d = ev.data;
+    if (!d || typeof d !== 'object' || d.aulaJuego !== 'fin') return;
+    var p = Number(d.puntaje);
+    if (d.total !== undefined && Number(d.total) > 0) p = p / Number(d.total) * 10;
+    if (isNaN(p) || p < 0 || p > 10) { toast('El juego envió un puntaje que no se entiende.', 'err'); return; }
+    p = Math.round(p * 100) / 100;
+    if (JG.prueba) { toast('Modo prueba: el juego envió ' + nota10(p) + '/10. Funciona; no se guardó nada.'); return; }
+    if (!S.u || S.u.tipo !== 'ESTUDIANTE' || !JG.id) return;
+    var pend = { u: S.u.usuario, id: JG.id, puntaje: p, clave: 'J' + Date.now().toString(36) + Math.random().toString(36).slice(2, 10), t: Date.now() };
+    var l = leerPend(); l.push(pend); guardarPend(l);
+    toast('Guardando tu puntaje (' + nota10(p) + '/10)...');
+    enviarIntentoJ(pend, true);
+  });
+
+  /* ---------- Estudiante: lista ---------- */
+  function vJuegosEst() {
+    var lista = juegosEst();
+    var h = cabecera('Juegos', '') + '<p class="nota" style="margin:-6px 0 14px">Aprende jugando. Tu puntaje del Reto final se guarda solo y tu docente ve el mejor de tus intentos.</p>';
+    if (!lista.length) return h + vacio('Tu docente todavía no ha publicado juegos.');
+    return h + lista.map(function (j) {
+      var hecho = j.intentos > 0;
+      return '<div class="mat">' + icoJuego() + '<div class="mat-info">' +
+        (!j.conectado ? '<span class="chip" style="margin-bottom:4px">Práctica</span>' : (hecho ? '<span class="chip verde" style="margin-bottom:4px">Tu mejor: ' + nota10(j.mejor) + '/10 · ' + j.intentos + (j.intentos === 1 ? ' intento' : ' intentos') + '</span>' : '<span class="chip rojo" style="margin-bottom:4px">Pendiente: haz el Reto final</span>')) +
+        '<h3>' + esc(j.titulo) + '</h3><div class="nota">' + esc([j.asignatura, fFecha(j.fecha), j.conectado && j.puntos ? 'Da puntos de Mi Rincón' : ''].filter(Boolean).join(' · ')) + '</div>' +
+        (j.descripcion ? '<p class="texto">' + enlazar(esc(j.descripcion)) + '</p>' : '') +
+        '<div class="botones"><button type="button" class="btn chico" data-accion="jugar" data-id="' + esc(j.id_juego) + '">▶ ' + (hecho ? 'Jugar otra vez' : 'Jugar') + '</button></div></div></div>';
+    }).join('');
+  }
+  function avisoJuegosEst() {
+    var pend = juegosEst().filter(function (j) { return j.conectado && !j.intentos; }).length;
+    if (!pend) return '';
+    return '<div class="aviso-mat"><span class="mat-ico" style="background:#0B3D91">' + pend + '</span><div style="flex:1"><b>' + (pend === 1 ? 'Tienes 1 juego por hacer' : 'Tienes ' + pend + ' juegos por hacer') + '</b><div class="nota">Juega y completa el Reto final.</div></div>' +
+      '<button type="button" class="btn chico" data-accion="irEst" data-id="juegos">Ver</button></div>';
+  }
+
+  var ACC_JUE = {
+    nuevoJuego: function () { formJuego(); },
+    guardarJuego: guardarJuego,
+    irJuegos: function () { S.vista = 'juegos'; S.juegoRes = null; render(); window.scrollTo(0, 0); },
+    resJuego: function (id) {
+      api('resultadosJuegos', { id_juego: id }, function (r) { S.juegoRes = r; S.vista = 'juego'; render(); window.scrollTo(0, 0); });
+    },
+    excelJuego: function () {
+      var R = S.juegoRes;
+      if (R && R.juegos.length) excelJuegos(R, 'Juego - ' + R.juegos[0].titulo + ' - ' + R.curso);
+    },
+    excelCursoJ: function () {
+      api('resultadosJuegos', { id_curso: S.cursoJ }, function (r) {
+        r.juegos = r.juegos.filter(function (j) { return j.conectado; });
+        if (!r.juegos.length) { toast('Este curso todavía no tiene juegos que registren puntaje.', 'err'); return; }
+        excelJuegos(r, 'Juegos - ' + r.curso);
+      });
+    },
+    probarJuego: function (id) {
+      api('verJuego', { id_juego: id }, function (r) { abrirJuegoUI(r.titulo, r.html, id, true); });
+    },
+    editarJuego: function (id) {
+      var j = porId(S.d.juegos || [], 'id_juego', id);
+      if (!j) return;
+      abrirForm('Editar juego', [
+        { n: 'titulo', l: 'Título', req: true },
+        { n: 'descripcion', l: 'Descripción (opcional)', t: 'textarea', filas: 3 },
+        { n: 'id_asignatura', l: 'Asignatura', t: 'select', ops: opcionesAsig(j.id_asignatura) },
+        { n: 'puntos', l: 'Dar puntos de Mi Rincón (5 + su mejor puntaje, una sola vez por juego)', t: 'checkbox' },
+        { n: 'para_quien', l: '¿Quién lo ve?', t: 'quien', curso: j.id_curso, def: 'TODOS' }
+      ], j, function (d) {
+        d.id_juego = id;
+        api('editarJuego', d, function (r) { S.d = r.panel; cerrarModal(); render(); toast('Juego actualizado.'); });
+      });
+    },
+    archivoJuego: function (id) { formArchivoJuego(id); },
+    guardarArchivoJuego: function (id) {
+      var a = JG.archivo;
+      if (!a) { toast('Elija el archivo .html del juego.', 'err'); return; }
+      api('reemplazarJuego', { id_juego: id, nombre: a.nombre, html: a.html }, function (r) {
+        S.d = r.panel; cerrarModal(); JG.archivo = null; render();
+        toast(r.conectado ? 'Archivo cambiado. Los intentos anteriores se conservan.' : 'Archivo cambiado, pero este no envía el puntaje (queda como práctica).');
+      });
+    },
+    ocultarJuego: function (id) {
+      var j = porId(S.d.juegos || [], 'id_juego', id);
+      if (!j) return;
+      api('estadoJuego', { id_juego: id, estado: j.estado === 'OCULTO' ? 'ACTIVO' : 'OCULTO' }, function (r) {
+        S.d = r.panel; render(); toast(j.estado === 'OCULTO' ? 'Juego visible otra vez para sus estudiantes.' : 'Juego oculto. Los intentos y puntos se conservan.');
+      });
+    },
+    quitarJuego: function (id) {
+      confirmar('¿Quitar este juego? Sus estudiantes ya no lo verán y deja de dar puntos de Mi Rincón. Los intentos quedan guardados en la hoja JUEGOS_INTENTOS. Si solo quiere que no lo vean, use «Ocultar».', function () {
+        api('eliminarJuego', { id_juego: id }, function (r) { S.d = r.panel; render(); toast('Juego quitado.'); });
+      }, 'Quitar');
+    },
+    jugar: jugar,
+    salirJuego: function () { cerrarJuegoUI(); }
+  };
+
   Object.keys(ACC_GAL).forEach(function (k) { ACCIONES_UI[k] = ACC_GAL[k]; });
+  Object.keys(ACC_JUE).forEach(function (k) { ACCIONES_UI[k] = ACC_JUE[k]; });
   // v3.6: no redibujar una tarjeta mientras se está tocando (para no perder el clic)
   document.addEventListener('pointerdown', function () {
     GAL.abajo = true; clearTimeout(GAL.tAbajo);
@@ -4870,6 +5304,7 @@
     else if (c === 'cursoS') { S.cursoS = t.value; S.asigS = ''; S.libro = null; S.cargandoLibro = ''; render(); }
     else if (c === 'asigS') { S.asigS = t.value; S.libro = null; S.cargandoLibro = ''; render(); }
     else if (c === 'cursoMat') { S.cursoMat = t.value; render(); }
+    else if (c === 'cursoJ') { S.cursoJ = t.value; render(); }
     else if (c === 'asigMat') { S.asigMat = t.value; render(); }
     else if (c === 'cursoM') { S.cursoM = t.value; S.mot = null; S.cargandoM = ''; render(); }
     else if (t.getAttribute('data-subir')) { subirArchivoUI(t.getAttribute('data-subir'), t); }
